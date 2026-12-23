@@ -1,0 +1,31 @@
+name = "bee-gateway"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+# 暂不限 Node —— 全部走 fetch / Web API。
+
+# 注意：这里**故意不写** routes / route，也不要加 `workers_dev = false`。
+#
+# 官方实例（https://gw.beejz.com）的自定义域名是在 Cloudflare Dashboard 里
+# 绑定的（Workers & Pages → bee-gateway → Settings → Domains & Routes）。
+# 按 Cloudflare 文档，配置文件里不出现 route(s) 时，wrangler deploy 不会动
+# Dashboard 里绑好的域名；写进来反而会让没有 beejz.com 权限的人部署失败
+# （fork 之后自己部署、Deploy to Cloudflare 按钮都会卡在这里）。
+#
+# 想绑自己的域名：部署后在 Dashboard 里加 Custom Domain，别改这个文件。
+
+# KV namespace for 边缘缓存。
+# 初始化：`wrangler kv:namespace create BEE_QUOTE_CACHE`
+# 把返回的 id 填到下面的 `id` 字段。
+# [[kv_namespaces]]
+# binding = "QUOTE_CACHE"
+# id = "PUT_KV_ID_HERE"
+
+# 环境变量（非机密）
+[vars]
+ENV = "production"
+# 默认缓存 TTL（秒）—— 5 分钟
+QUOTE_CACHE_TTL = "300"
+
+# 机密（wrangler secret put ...）：
+#   POLYGON_API_KEY  —— V2 引入付费源时
+#   FINNHUB_KEY

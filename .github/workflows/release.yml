@@ -1,0 +1,718 @@
+name: Release
+
+# 触发：
+#   - push tag (v1.0.0 等)：完整构建 + 上传 App Store Connect + Play + 发 GitHub Release
+#   - workflow_dispatch（手动）：可选 tag / 是否发 Release，方便测 CI 流
+#
+# 所需的 GitHub Secrets（签名 / 上传凭证）由维护者在仓库 Settings → Secrets 里配置，
+# 不要写进仓库。
+
+on:
+  push:
+    tags:
+      - "*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag (留空则用 manual-<short_sha>)"
+        required: false
+        default: ""
+      release_name:
+        description: "Release 名称（默认与 tag 相同）"
+        required: false
+        default: ""
+      prerelease:
+        description: "标记为 Pre-release"
+        required: false
+        default: "true"
+      create_release:
+        description: "是否创建 GitHub Release（false = 仅产 artifacts）"
+        required: false
+        default: "false"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: "3.27.3"
+
+jobs:
+  # ─── 0. main 分支门禁（手动触发限制）───
+  check-branch:
+    name: Check branch
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Branch must be main
+        run: |
+          if [ "${{ github.ref_name }}" != "main" ]; then
+            echo "❌ Release workflow can only be triggered from main"
+            echo "Current: ${{ github.ref_name }}"
+            exit 1
+          fi
+          echo "✅ Branch OK: ${{ github.ref_name }}"
+
+  # ─── 1. Android (APK + AAB) ───
+  android:
+    name: Android (APK + AAB)
+    runs-on: ubuntu-latest
+    needs: [check-branch]
+    if: always() && (needs.check-branch.result == 'success' || github.event_name == 'push')
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Prepare release metadata
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG_NAME=""
+          if [[ "${GITHUB_REF:-}" == refs/tags/* ]]; then
+            TAG_NAME="${GITHUB_REF#refs/tags/}"
+          fi
+          if [[ -z "$TAG_NAME" ]]; then
+            INPUT_TAG="${{ github.event.inputs.tag_name || '' }}"
+            if [[ -n "$INPUT_TAG" ]]; then
+              TAG_NAME="$INPUT_TAG"
+            else
+              SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+              TAG_NAME="manual-${SHORT_SHA}"
+            fi
+          fi
+          echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "zulu"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          # 默认 packages 含已从 Google 仓库下架的 "tools" 包，会报
+          # "Failed to find package 'tools'" 让整个 job 直接失败。
+          # 平台 / build-tools 由下一步 sdkmanager 显式安装。
+          packages: platform-tools
+
+      - name: Install Android build-tools
+        run: |
+          # targetSdk 36（Android 16）：Play 2026-11 政策要求，见 android/app/build.gradle
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Setup Flutter ${{ env.FLUTTER_VERSION }}
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: "stable"
+          cache: true
+
+      - name: flutter pub get
+        run: flutter pub get
+
+      - name: Setup Android signing from secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "✅ Writing Android keystore from secret..."
+            mkdir -p android/app
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/ci-release.keystore
+            printf '%s\n' \
+              'storeFile=ci-release.keystore' \
+              "storePassword=${ANDROID_KEYSTORE_PASSWORD}" \
+              "keyAlias=${ANDROID_KEY_ALIAS}" \
+              "keyPassword=${ANDROID_KEY_PASSWORD}" \
+              > android/key.properties
+            echo "key.properties created."
+          else
+            echo "⚠️  No ANDROID_KEYSTORE_BASE64 — 用 Gradle CI fallback（不能上 Play）"
+          fi
+
+      - name: Update pubspec.yaml version
+        run: |
+          VERSION='${{ steps.meta.outputs.tag_name }}'
+          CLEAN_VERSION=${VERSION#v}
+          BUILD_NUMBER=${{ github.run_number }}
+          sed -i "s/^version: .*/version: ${CLEAN_VERSION}+${BUILD_NUMBER}/" pubspec.yaml
+          echo "Updated to: $(grep "^version:" pubspec.yaml)"
+
+      - name: Build APK
+        run: |
+          # 行情网关 URL 的默认值在 lib/core/constants/env.dart，
+          # 真要切环境再加 --dart-define=BEE_QUOTE_GATEWAY=...
+          # App 不接入任何崩溃上报 / 埋点 SDK，构建不需要任何可观测性凭证。
+          export CI_VERSION='${{ steps.meta.outputs.tag_name }}'
+          export GIT_COMMIT='${{ github.sha }}'
+          flutter build apk --release \
+            --dart-define=CI_VERSION="$CI_VERSION" \
+            --dart-define=GIT_COMMIT="$GIT_COMMIT"
+
+      - name: Build AAB
+        run: |
+          export CI_VERSION='${{ steps.meta.outputs.tag_name }}'
+          export GIT_COMMIT='${{ github.sha }}'
+          flutter build appbundle --release \
+            --dart-define=CI_VERSION="$CI_VERSION" \
+            --dart-define=GIT_COMMIT="$GIT_COMMIT"
+
+      - name: Rename Android artifacts
+        run: |
+          VERSION="${{ steps.meta.outputs.tag_name }}"
+          cd build/app/outputs
+          if [ -f flutter-apk/app-release.apk ]; then
+            mv flutter-apk/app-release.apk flutter-apk/beeassets-${VERSION}.apk
+          fi
+          if [ -f bundle/release/app-release.aab ]; then
+            mv bundle/release/app-release.aab bundle/release/beeassets-${VERSION}.aab
+          fi
+          find . -name "beeassets-*"
+
+      - name: Upload Android artifacts
+        # continue-on-error: 配额满 / artifact 上传超时 这类问题不应该
+        # 阻断后面 Google Play 上传步骤。release job 检测到 artifact 缺
+        # 也只是拼不上 GitHub Release，但 Play 已经收到 AAB 不影响发版。
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: android
+          if-no-files-found: error
+          # 只给同 workflow run 的 release job 拼 GitHub Release 用，
+          # release 一旦创建文件就在 Releases 里了，artifact 没必要久留。
+          # 默认 90 天会很快撑爆 GitHub 免费版 500MB 配额。
+          retention-days: 1
+          path: |
+            build/app/outputs/flutter-apk/beeassets-*.apk
+            build/app/outputs/bundle/release/beeassets-*.aab
+
+      - name: Upload AAB to Google Play (Internal)
+        if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) || github.event_name == 'workflow_dispatch'
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          VERSION="${{ steps.meta.outputs.tag_name }}"
+          AAB_FILE="build/app/outputs/bundle/release/beeassets-${VERSION}.aab"
+
+          if [ -z "${GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:-}" ]; then
+            echo "⚠️  GOOGLE_PLAY_SERVICE_ACCOUNT_JSON not set, skipping Play upload"
+            exit 0
+          fi
+          if [ ! -f "$AAB_FILE" ]; then
+            echo "❌ AAB file not found: $AAB_FILE"
+            exit 1
+          fi
+
+          echo "📤 Uploading $AAB_FILE to Google Play (closed alpha track)..."
+          echo "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" > /tmp/service-account.json
+          pip install google-auth google-auth-oauthlib google-auth-httplib2 google-api-python-client
+
+          cat > /tmp/upload_to_play.py << 'UPLOAD_SCRIPT'
+          import sys
+          from google.oauth2 import service_account
+          from googleapiclient.discovery import build
+          from googleapiclient.http import MediaFileUpload
+
+          PACKAGE_NAME = 'com.tntlikely.beeassets'
+          AAB_FILE = sys.argv[1]
+          # Play API track id:internal / alpha / beta / production
+          # 选 production:与 BeeCount 同款流程,正式上架后 CI tag push 直接
+          # 100% rollout 到生产。想保留人工 review 缓冲就改回 'alpha'。
+          TRACK = 'production'
+
+          # status='completed' —— 直接 100% 发布给所有用户,不再进 Play Console
+          # 手动 "Send for testing"。前置条件:app 至少在 production track 通过
+          # 过一次审核(首次上架不能直接 completed,API 会 400)。BeeAssets 0.5.x
+          # 已上架,后续 release 都走这条路。
+          STATUS = 'completed'
+
+          credentials = service_account.Credentials.from_service_account_file(
+              '/tmp/service-account.json',
+              scopes=['https://www.googleapis.com/auth/androidpublisher']
+          )
+          service = build('androidpublisher', 'v3', credentials=credentials)
+
+          try:
+              edit = service.edits().insert(body={}, packageName=PACKAGE_NAME).execute()
+              edit_id = edit['id']
+              print(f"✅ Created edit: {edit_id}")
+
+              media = MediaFileUpload(AAB_FILE, mimetype='application/octet-stream', resumable=True)
+              bundle = service.edits().bundles().upload(
+                  packageName=PACKAGE_NAME, editId=edit_id, media_body=media
+              ).execute()
+              version_code = bundle['versionCode']
+              print(f"✅ Uploaded AAB, versionCode: {version_code}")
+
+              service.edits().tracks().update(
+                  packageName=PACKAGE_NAME, editId=edit_id, track=TRACK,
+                  body={'releases': [{'versionCodes': [version_code], 'status': STATUS}]}
+              ).execute()
+              print(f"✅ Assigned to {TRACK} (status={STATUS})")
+
+              service.edits().commit(packageName=PACKAGE_NAME, editId=edit_id).execute()
+              print(f"✅ Released versionCode {version_code} to {TRACK} (100% rollout)")
+          except Exception as e:
+              print(f"❌ Upload failed: {e}")
+              sys.exit(1)
+          UPLOAD_SCRIPT
+
+          python /tmp/upload_to_play.py "$AAB_FILE"
+          rm -f /tmp/service-account.json /tmp/upload_to_play.py
+          echo "✅ Released to Google Play production!"
+
+  # ─── 2. iOS (signed IPA + unsigned fallback) ───
+  ios:
+    name: iOS (signed IPA + unsigned)
+    runs-on: macos-latest
+    needs: [check-branch]
+    if: always() && (needs.check-branch.result == 'success' || github.event_name == 'push')
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Prepare release metadata
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG_NAME=""
+          if [[ "${GITHUB_REF:-}" == refs/tags/* ]]; then
+            TAG_NAME="${GITHUB_REF#refs/tags/}"
+          fi
+          if [[ -z "$TAG_NAME" ]]; then
+            INPUT_TAG="${{ github.event.inputs.tag_name || '' }}"
+            if [[ -n "$INPUT_TAG" ]]; then
+              TAG_NAME="$INPUT_TAG"
+            else
+              SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+              TAG_NAME="manual-${SHORT_SHA}"
+            fi
+          fi
+          echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Select latest Xcode
+        run: |
+          LATEST_XCODE=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$LATEST_XCODE" ]; then
+            sudo xcode-select -s "$LATEST_XCODE"
+          fi
+          xcodebuild -version
+
+      - name: Setup Flutter ${{ env.FLUTTER_VERSION }}
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: "stable"
+          cache: false
+
+      - name: Cache pub
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ github.sha }}
+          restore-keys: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+
+      - name: flutter pub get
+        run: flutter pub get
+
+      - name: Update pubspec.yaml version (iOS)
+        run: |
+          VERSION='${{ steps.meta.outputs.tag_name }}'
+          CLEAN_VERSION=${VERSION#v}
+          BUILD_NUMBER=${{ github.run_number }}
+          sed -i "" "s/^version: .*/version: ${CLEAN_VERSION}+${BUILD_NUMBER}/" pubspec.yaml
+          echo "Updated to: $(grep "^version:" pubspec.yaml)"
+
+      - name: Setup iOS signing from secrets
+        env:
+          IOS_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+          IOS_P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          IOS_PROVISION_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE }}
+          IOS_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          if [ -n "${IOS_P12_BASE64:-}" ]; then
+            echo "📱 Setting up iOS signing..."
+            KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
+            KEYCHAIN_PASSWORD=$(openssl rand -base64 32)
+
+            security create-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
+            security set-keychain-settings -lut 21600 $KEYCHAIN_PATH
+            security unlock-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
+
+            CERT_PATH=$RUNNER_TEMP/cert.p12
+            echo "$IOS_P12_BASE64" | base64 -d > $CERT_PATH
+            security import $CERT_PATH -P "$IOS_P12_PASSWORD" -A -t cert -f pkcs12 -k $KEYCHAIN_PATH
+            security list-keychain -d user -s $KEYCHAIN_PATH
+
+            PP_PATH=$RUNNER_TEMP/build_pp.mobileprovision
+            echo "$IOS_PROVISION_PROFILE_BASE64" | base64 -d > $PP_PATH
+            PP_UUID=$(security cms -D -i $PP_PATH | plutil -extract UUID raw -)
+            echo "Provisioning Profile UUID: $PP_UUID"
+            mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+            cp $PP_PATH ~/Library/MobileDevice/Provisioning\ Profiles/${PP_UUID}.mobileprovision
+
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
+            security find-identity -v -p codesigning $KEYCHAIN_PATH
+
+            # ExportOptions.plist
+            printf '%s\n' \
+              '<?xml version="1.0" encoding="UTF-8"?>' \
+              '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' \
+              '<plist version="1.0">' \
+              '<dict>' \
+              '    <key>method</key>' \
+              '    <string>app-store</string>' \
+              '    <key>teamID</key>' \
+              "    <string>${IOS_TEAM_ID}</string>" \
+              '    <key>uploadBitcode</key>' \
+              '    <false/>' \
+              '    <key>uploadSymbols</key>' \
+              '    <true/>' \
+              '    <key>signingStyle</key>' \
+              '    <string>manual</string>' \
+              '    <key>signingCertificate</key>' \
+              '    <string>Apple Distribution</string>' \
+              '    <key>provisioningProfiles</key>' \
+              '    <dict>' \
+              '        <key>com.tntlikely.beeassets</key>' \
+              '        <string>BeeAssets_AppStore</string>' \
+              '    </dict>' \
+              '</dict>' \
+              '</plist>' \
+              > ios/ExportOptions.plist
+
+            echo "IOS_SIGNING_ENABLED=true" >> $GITHUB_ENV
+            echo "✅ iOS signing OK"
+          else
+            echo "⚠️  No iOS signing secrets — unsigned only"
+            echo "IOS_SIGNING_ENABLED=false" >> $GITHUB_ENV
+          fi
+
+      - name: Build iOS (no codesign)
+        run: |
+          # 行情网关 URL 的默认值在 lib/core/constants/env.dart
+          export CI_VERSION='${{ steps.meta.outputs.tag_name }}'
+          export GIT_COMMIT='${{ github.sha }}'
+          flutter build ios --release --no-codesign \
+            --dart-define=CI_VERSION="$CI_VERSION" \
+            --dart-define=GIT_COMMIT="$GIT_COMMIT"
+
+      - name: Configure Xcode for manual signing
+        if: env.IOS_SIGNING_ENABLED == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          PROJECT_FILE="ios/Runner.xcodeproj/project.pbxproj"
+
+          # 思路同 BeeCount：清旧 → 统一注入。区别在 BeeCount Runner target
+          # 显式写了 `CODE_SIGN_STYLE = Automatic;`，sed 替换 Automatic→Manual
+          # 即可；BeeAssets Runner target 没显式 STYLE 行（默认隐式 Automatic），
+          # sed 不命中。所以这里用"删掉所有 STYLE 旧值 + 给所有 buildSettings
+          # 注入 Manual"，对两种 pbxproj 结构都 work。
+
+          # 1. Runner target identity → Apple Distribution
+          sed -i '' 's/"CODE_SIGN_IDENTITY\[sdk=iphoneos\*\]" = "iPhone Developer";/"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";/g' "$PROJECT_FILE"
+
+          # 2. 清旧的 Style / Team / Profile（任何配置都清干净）
+          sed -i '' '/CODE_SIGN_STYLE = /d' "$PROJECT_FILE"
+          sed -i '' '/DEVELOPMENT_TEAM = /d' "$PROJECT_FILE"
+          sed -i '' '/PROVISIONING_PROFILE_SPECIFIER = /d' "$PROJECT_FILE"
+
+          # 3. 给所有 buildSettings 注入 Manual + Team（每个 target 每个 config 都加）
+          perl -i -pe "s/(buildSettings = \\{)/\$1\n\t\t\t\tCODE_SIGN_STYLE = Manual;\n\t\t\t\tDEVELOPMENT_TEAM = ${APPLE_TEAM_ID};/g" "$PROJECT_FILE"
+
+          # 4. 给 Runner target 三个 config 加 Provisioning Profile
+          #    匹配 `PRODUCT_BUNDLE_IDENTIFIER = com.tntlikely.beeassets;`
+          #    （没有 .RunnerTests 后缀的那 3 行，正好对应 Runner Debug/Release/Profile）
+          perl -i -pe '
+            if (/^\s+PRODUCT_BUNDLE_IDENTIFIER = com\.tntlikely\.beeassets;\s*$/) {
+              print "\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = \"BeeAssets_AppStore\";\n";
+            }
+          ' "$PROJECT_FILE"
+
+          # 调试：确认改完
+          echo "📋 Updated build settings:"
+          grep -nE "CODE_SIGN_STYLE|CODE_SIGN_IDENTITY|DEVELOPMENT_TEAM|PROVISIONING_PROFILE|PRODUCT_BUNDLE_IDENTIFIER" "$PROJECT_FILE" | head -40
+
+          echo "✅ Xcode signing configured"
+
+      - name: Archive iOS
+        if: env.IOS_SIGNING_ENABLED == 'true'
+        run: |
+          xcodebuild archive \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -archivePath build/ios/Runner.xcarchive \
+            -quiet \
+            2>&1 | grep -E "error:|warning:|note:|failed|succeeded" || true
+
+          if [ ! -d build/ios/Runner.xcarchive ]; then
+            echo "❌ Archive 失败"
+            exit 1
+          fi
+
+      - name: Export IPA
+        if: env.IOS_SIGNING_ENABLED == 'true'
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath build/ios/Runner.xcarchive \
+            -exportPath build/ios/ipa \
+            -exportOptionsPlist ios/ExportOptions.plist \
+            -quiet \
+            2>&1 | grep -E "error:|Exported|succeeded" || true
+          ls -lh build/ios/ipa/ || (echo "❌ Export 失败"; exit 1)
+
+      - name: Copy signed IPA
+        if: env.IOS_SIGNING_ENABLED == 'true'
+        run: |
+          VERSION="${{ steps.meta.outputs.tag_name }}"
+          if [ -f build/ios/ipa/*.ipa ]; then
+            cp build/ios/ipa/*.ipa beeassets-${VERSION}-signed.ipa
+            ls -lh beeassets-${VERSION}-signed.ipa
+          fi
+
+      - name: Cleanup keychain
+        if: always() && env.IOS_SIGNING_ENABLED == 'true'
+        run: security delete-keychain $RUNNER_TEMP/app-signing.keychain-db || true
+
+      - name: Package unsigned IPA fallback
+        run: |
+          VERSION="${{ steps.meta.outputs.tag_name }}"
+          APP_PATH="build/ios/iphoneos/Runner.app"
+          if [ -d "$APP_PATH" ]; then
+            ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" beeassets-${VERSION}-iphoneos.app.zip
+            mkdir -p Payload
+            cp -R "$APP_PATH" Payload/
+            /usr/bin/zip -qry beeassets-${VERSION}-unsigned.ipa Payload
+            rm -rf Payload
+          fi
+          ls -la beeassets-${VERSION}-* || true
+
+      - name: Upload to App Store Connect
+        if: env.IOS_SIGNING_ENABLED == 'true'
+        env:
+          # API Key mode（推荐；命名与 BeeCount 仓库一致，方便共用）
+          APPLE_API_KEY_CONTENT: ${{ secrets.APPLE_API_KEY_CONTENT }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          # Username / password mode（fallback，如果上面三个没填）
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          VERSION="${{ steps.meta.outputs.tag_name }}"
+          IPA_FILE="beeassets-${VERSION}-signed.ipa"
+
+          if [ ! -f "$IPA_FILE" ]; then
+            echo "❌ IPA missing"; exit 1
+          fi
+
+          # 优先 API Key mode
+          if [ -n "${APPLE_API_KEY_CONTENT:-}" ] \
+             && [ -n "${APPLE_API_KEY_ID:-}" ] \
+             && [ -n "${APPLE_API_ISSUER_ID:-}" ]; then
+            echo "📤 Upload via App Store Connect API Key (推荐)..."
+
+            # altool 期望 .p8 在 ~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8
+            # secret 必须粘 .p8 原文（含 BEGIN/END + 换行），不要 base64
+            mkdir -p ~/.appstoreconnect/private_keys
+            P8_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${APPLE_API_KEY_ID}.p8"
+            printf '%s' "$APPLE_API_KEY_CONTENT" > "$P8_PATH"
+            chmod 600 "$P8_PATH"
+
+            xcrun altool --upload-app \
+              --type ios \
+              --file "$IPA_FILE" \
+              --apiKey "$APPLE_API_KEY_ID" \
+              --apiIssuer "$APPLE_API_ISSUER_ID" \
+              --verbose
+
+            rm -f "$P8_PATH"
+            echo "✅ Uploaded to App Store Connect via API Key"
+
+          elif [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_APP_SPECIFIC_PASSWORD:-}" ]; then
+            echo "📤 Upload via Apple ID + App-Specific Password (fallback, Apple 已在 deprecate)..."
+            xcrun altool --upload-app \
+              --type ios \
+              --file "$IPA_FILE" \
+              --username "$APPLE_ID" \
+              --password "$APPLE_APP_SPECIFIC_PASSWORD" \
+              --verbose
+            echo "✅ Uploaded to App Store Connect via Apple ID"
+
+          else
+            echo "⚠️  既没有 API Key 也没有 Apple ID secrets, skip App Store Connect upload"
+            exit 0
+          fi
+
+      - name: Upload iOS artifacts
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          retention-days: 1
+          path: |
+            beeassets-*-iphoneos.app.zip
+            beeassets-*-unsigned.ipa
+            beeassets-*-signed.ipa
+
+  # ─── 3. GitHub Release ───
+  release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    needs: [check-branch, android, ios]
+    if: always() && (needs.check-branch.result == 'success' || github.event_name == 'push') && needs.android.result == 'success' && needs.ios.result == 'success'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Prepare metadata
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          IS_TAG="false"
+          TAG_NAME=""
+          if [[ "${GITHUB_REF:-}" == refs/tags/* ]]; then
+            IS_TAG="true"
+            TAG_NAME="${GITHUB_REF#refs/tags/}"
+          fi
+          if [[ -z "$TAG_NAME" ]]; then
+            INPUT_TAG="${{ github.event.inputs.tag_name || '' }}"
+            if [[ -n "$INPUT_TAG" ]]; then
+              TAG_NAME="$INPUT_TAG"
+            else
+              SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+              TAG_NAME="manual-${SHORT_SHA}"
+            fi
+          fi
+          INPUT_PRERELEASE="${{ github.event.inputs.prerelease || '' }}"
+          if [[ "$IS_TAG" == "true" ]]; then
+            PRERELEASE="false"
+          else
+            PRERELEASE=${INPUT_PRERELEASE:-true}
+          fi
+          INPUT_CREATE="${{ github.event.inputs.create_release || '' }}"
+          if [[ "$IS_TAG" == "true" ]]; then
+            CREATE_RELEASE="true"
+          else
+            CREATE_RELEASE=${INPUT_CREATE:-false}
+          fi
+          NAME_INPUT="${{ github.event.inputs.release_name || '' }}"
+          RELEASE_NAME=${NAME_INPUT:-$TAG_NAME}
+
+          echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
+          echo "prerelease=$PRERELEASE" >> $GITHUB_OUTPUT
+          echo "create_release=$CREATE_RELEASE" >> $GITHUB_OUTPUT
+          echo "release_name=$RELEASE_NAME" >> $GITHUB_OUTPUT
+
+      - name: Download Android artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: ./dist/android
+
+      - name: Download iOS artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: ios
+          path: ./dist/ios
+
+      - name: Generate release notes
+        id: notes
+        run: |
+          TAG="${{ steps.meta.outputs.tag_name }}"
+          PREV_TAG=$(git tag --list --sort=-version:refname | grep -v "^${TAG}$" | head -n1)
+          if [ -n "$PREV_TAG" ]; then
+            COMMITS=$(git log --no-merges --pretty=format:"- %s ([%h](https://github.com/${GITHUB_REPOSITORY}/commit/%H))" "$PREV_TAG"..HEAD)
+          else
+            COMMITS=$(git log --no-merges --pretty=format:"- %s ([%h](https://github.com/${GITHUB_REPOSITORY}/commit/%H))")
+          fi
+          cat > RELEASE_NOTES.md <<EOF
+          ## 🐝 BeeAssets ${TAG}
+
+          ### 变更
+          ${COMMITS}
+
+          ### 安装
+          - **iOS**: App Store / 下载 \`*-signed.ipa\`（需开发者签名才能装机）
+          - **Android**: \`*.apk\` 直接装；\`*.aab\` 上传 Play Console
+          EOF
+          echo "notes_file=RELEASE_NOTES.md" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        if: steps.meta.outputs.create_release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag_name }}
+          name: ${{ steps.meta.outputs.release_name }}
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          body_path: ${{ steps.notes.outputs.notes_file }}
+          files: |
+            dist/android/**/*.apk
+            dist/android/**/*.aab
+            dist/ios/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Send Telegram notification
+        if: steps.meta.outputs.create_release == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+            echo "⚠️  Telegram secrets not set, skip notification"
+            exit 0
+          fi
+
+          TAG="${{ steps.meta.outputs.tag_name }}"
+          RELEASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+          IS_PRERELEASE="${{ steps.meta.outputs.prerelease }}"
+
+          PREV_TAG=$(git tag --list --sort=-version:refname | grep -v "^${TAG}$" | head -n1)
+          if [ -n "$PREV_TAG" ]; then
+            COMMITS=$(git log --no-merges --pretty=format:"- %s" "$PREV_TAG"..HEAD)
+          else
+            COMMITS=$(git log --no-merges --pretty=format:"- %s")
+          fi
+
+          # 转 Markdown 安全字符 + URL 编码换行
+          COMMITS_ESCAPED=$(echo "$COMMITS" | sed 's/\*/\\*/g; s/_/\\_/g; s/\[/\\[/g; s/\]/\\]/g; s/`/\\`/g')
+          COMMITS_ENCODED=$(echo "$COMMITS_ESCAPED" | sed 's/$/%0A/g' | tr -d '\n')
+
+          if [ "$IS_PRERELEASE" == "true" ]; then
+            MESSAGE="🐝 *BeeAssets ${TAG}* 发布（预览版）%0A%0A"
+          else
+            MESSAGE="🐝 *BeeAssets ${TAG}* 发布%0A%0A"
+          fi
+          MESSAGE="${MESSAGE}🔗 [查看完整说明](${RELEASE_URL})%0A%0A"
+          MESSAGE="${MESSAGE}*变更内容*:%0A${COMMITS_ENCODED}"
+
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            -d "text=${MESSAGE}" \
+            -d "parse_mode=Markdown" \
+            -d "disable_web_page_preview=true"
+          echo "✅ Telegram notification sent"

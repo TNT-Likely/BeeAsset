@@ -1,0 +1,52 @@
+---
+import { t, type Locale } from '../i18n/strings';
+
+interface Props {
+  locale: Locale;
+  pathname: string;
+  altPath: string;
+  altLocale: Locale;
+}
+
+const { locale, pathname, altPath, altLocale } = Astro.props;
+const tr = t(locale);
+const home = locale === 'zh' ? '/zh/' : '/';
+const prefix = locale === 'zh' ? '/zh' : '';
+
+function isActive(path: string) {
+  // pathname 已是「相对默认前缀」的路径（'/' '/privacy' 等），直接比较
+  return pathname === path;
+}
+---
+
+<header class="site">
+  <div class="inner">
+    <a class="brand" href={home} aria-label={tr.site.brand}>
+      <img class="logo" src="/bee_logo.svg" alt="" width="32" height="32" />
+      <span class="name">{tr.site.brand}</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href={home} class={isActive('/') ? 'active' : ''}>{tr.nav.home}</a>
+      <a href={`${prefix}/privacy`} class={isActive('/privacy') ? 'active' : ''}>{tr.nav.privacy}</a>
+      <a href={`${prefix}/terms`} class={isActive('/terms') ? 'active' : ''}>{tr.nav.terms}</a>
+      <a href={`${prefix}/support`} class={isActive('/support') ? 'active' : ''}>{tr.nav.support}</a>
+    </nav>
+    <div class="controls">
+      <a class="ctrl-btn" href={altPath} data-set-lang={altLocale} aria-label={altLocale === 'zh' ? '切换到中文' : 'Switch to English'}>
+        <span class="icon">🌐</span>
+        <span class="label">{altLocale === 'zh' ? '中文' : 'EN'}</span>
+      </a>
+      <button class="ctrl-btn" type="button" data-theme-toggle aria-label="Toggle theme">
+        <span class="icon">☾</span>
+        <span class="label">Dark</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  header.site nav a.active {
+    color: var(--honey-deep);
+    font-weight: 600;
+  }
+</style>

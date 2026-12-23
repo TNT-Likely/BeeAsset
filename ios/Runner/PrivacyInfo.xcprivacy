@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+BeeAssets · Privacy Manifest
+
+Apple 自 2024-05 起要求所有提交 App Store 的 app 携带 PrivacyInfo.xcprivacy。
+此文件声明 app 是否追踪用户、是否收集数据、以及调用了哪些 'Required Reason API'。
+
+BeeAssets 设计原则：零账号 / 不收集任何个人信息 / 不上传用户数据。
+但仍调用了一些受限 API（文件时间戳用于 Drift / path_provider 等），需要按
+Apple 文档申报对应理由码。
+-->
+<plist version="1.0">
+<dict>
+    <!-- 不追踪用户，也不接入任何广告 / 归因 SDK。 -->
+    <key>NSPrivacyTracking</key>
+    <false/>
+
+    <!-- 不向任何 tracking 域名发请求 -->
+    <key>NSPrivacyTrackingDomains</key>
+    <array/>
+
+    <!-- 不收集任何用户个人数据：portfolio 数据存本地 SQLCipher DB，从不
+         上传；行情请求只发 symbol 不带 user identifier。 -->
+    <key>NSPrivacyCollectedDataTypes</key>
+    <array/>
+
+    <!-- 调用的 Required Reason API。理由码出自：
+         https://developer.apple.com/documentation/bundleresources/privacy_manifest_files/describing_use_of_required_reason_api -->
+    <key>NSPrivacyAccessedAPITypes</key>
+    <array>
+        <!-- NSUserDefaults：部分插件读写轻量配置。这条声明最初是给
+             purchases_flutter（匿名 appUserID）加的；订阅体系移除后保留声明，
+             从宽申报。 -->
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <!-- CA92.1: Access info from same app, per documentation -->
+                <string>CA92.1</string>
+            </array>
+        </dict>
+
+        <!-- File Timestamp：drift / path_provider / sqlcipher 读写 SQLite 文件 -->
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <!-- C617.1: Display file timestamps to user(in app's own container) -->
+                <string>C617.1</string>
+            </array>
+        </dict>
+
+        <!-- Disk Space：drift / file_picker 估算可用空间 -->
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategoryDiskSpace</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <!-- E174.1: Inspect disk space in app's own container -->
+                <string>E174.1</string>
+            </array>
+        </dict>
+
+        <!-- System Boot Time：sqlite3 / various Apple frameworks 内部用于
+             monotonic time，无法绕过 -->
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <!-- 35F9.1: Measure time elapsed for telemetry within app -->
+                <string>35F9.1</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

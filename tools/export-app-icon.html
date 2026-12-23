@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>BeeAssets · Export App Icon</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", system-ui, sans-serif;
+         background: #0E0E0C; color: #F7F4EA; padding: 40px;
+         display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  h1 { font-weight: 400; font-style: italic; font-size: 40px; letter-spacing: -1px;
+       color: #F7F4EA; margin: 0; }
+  h1 span { color: #F7C23B; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+  .card { background: #171714; border: 1px solid #2A2924; border-radius: 20px;
+          padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .card h3 { margin: 0; font-size: 16px; font-weight: 600; }
+  .card .hint { font-size: 12px; color: #9B9787; max-width: 260px; text-align: center; line-height: 1.5; }
+  canvas { border-radius: 12px; image-rendering: pixelated; max-width: 256px; max-height: 256px; }
+  button { background: #F7C23B; color: #2A1F03; border: none; border-radius: 12px;
+           padding: 12px 20px; font-size: 14px; font-weight: 700; cursor: pointer;
+           transition: transform .12s ease; }
+  button:hover { transform: scale(1.03); }
+  .path { font-family: "SF Mono", "Geist Mono", monospace; font-size: 11px;
+          color: #6A6758; margin-top: 4px; }
+  .instructions { max-width: 640px; line-height: 1.7; font-size: 14px; color: #D9D4C2;
+                  background: #1F1F1B; border-radius: 16px; padding: 20px 24px; border: 1px solid #2A2924; }
+  code { background: #0E0E0C; padding: 2px 6px; border-radius: 4px; color: #F7C23B;
+         font-family: "SF Mono", "Geist Mono", monospace; font-size: 12.5px; }
+</style>
+</head>
+<body>
+
+<h1>Bee<span>Assets</span> · App Icon 导出</h1>
+<p style="color:#9B9787;margin:0;">把设计稿里的蜜蜂 logo 渲染成 1024×1024 PNG，用于 <code>flutter_launcher_icons</code>。</p>
+
+<div class="row">
+  <div class="card">
+    <h3>iOS + Android 主图</h3>
+    <canvas id="iconMain" width="1024" height="1024"></canvas>
+    <button onclick="download('iconMain', 'app_icon.png')">下载 app_icon.png</button>
+    <div class="hint">满铺蜂蜜黄背景 + 深色蜜蜂。<br/>iOS 用的最终图标（系统自动加圆角）。</div>
+    <div class="path">→ assets/icon/app_icon.png</div>
+  </div>
+
+  <div class="card">
+    <h3>Android Adaptive Foreground</h3>
+    <canvas id="iconFg" width="1024" height="1024"></canvas>
+    <button onclick="download('iconFg', 'app_icon_foreground.png')">下载 app_icon_foreground.png</button>
+    <div class="hint">透明背景 + 居中蜜蜂（占 66% 安全区，Android 会自动加蜂蜜黄背景圆）。</div>
+    <div class="path">→ assets/icon/app_icon_foreground.png</div>
+  </div>
+</div>
+
+<div class="instructions">
+  <strong>使用步骤</strong>
+  <ol>
+    <li>点上面两个按钮，会下载两张 PNG 到默认下载目录</li>
+    <li>把它们移到项目的 <code>assets/icon/</code> 下（与 pubspec 里 <code>image_path</code> 匹配）</li>
+    <li>打开 <code>pubspec.yaml</code>，取消 <code>flutter_launcher_icons:</code> 那段的注释</li>
+    <li>终端跑 <code>fvm flutter pub run flutter_launcher_icons</code>（生成 iOS + Android 全尺寸）</li>
+    <li>重新 <code>flutter run</code>，主屏幕就能看到 BeeAssets 的蜜蜂图标了</li>
+  </ol>
+</div>
+
+<script>
+// BeeLogo SVG (改编自 primitives.jsx 的 BeeLogo 组件，反色以保证对比度)
+// 原设计稿：honey body + dark stripes；但 icon 背景也是 honey 会融合
+// → 改为：dark body（#1A1713）+ honey stripes（#F7C23B），经典蜜蜂黄黑反差
+function beeLogoSvg({ bgTransparent = false, size = 1024 }) {
+  const honey = '#F7C23B';
+  const dark  = '#1A1713';
+  // 在 40x40 viewBox 上做 padding 让蜜蜂居中，避免贴边
+  const bg = bgTransparent
+    ? ''
+    : `<rect width="40" height="40" fill="${honey}"/>`;
+  return `
+<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 40 40">
+  ${bg}
+  <g transform="translate(0, 1)">
+    <!-- antennae -->
+    <path d="M14 6 L12 2 M26 6 L28 2" stroke="${dark}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    <circle cx="12" cy="2" r="1.4" fill="${dark}"/>
+    <circle cx="28" cy="2" r="1.4" fill="${dark}"/>
+    <!-- hex body: dark (反色) -->
+    <polygon points="20,6 33,13 33,27 20,34 7,27 7,13" fill="${dark}"/>
+    <!-- stripes: honey (反色) -->
+    <rect x="7" y="15"  width="26" height="2.5" fill="${honey}"/>
+    <rect x="7" y="21"  width="26" height="2.5" fill="${honey}"/>
+    <rect x="7" y="27"  width="26" height="2.5" fill="${honey}" opacity="0.75"/>
+    <!-- wing -->
+    <ellipse cx="31" cy="14" rx="5" ry="3" fill="#fff" opacity="0.4" transform="rotate(-25 31 14)"/>
+  </g>
+</svg>`.trim();
+}
+
+function renderToCanvas(canvasId, svgStr, { bgColor = null, scalePadding = 0 } = {}) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // Background (iOS requires no transparency)
+  if (bgColor) {
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    ctx.clearRect(0, 0, W, H);
+  }
+
+  // Load SVG as image
+  const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = () => {
+    if (scalePadding > 0) {
+      const pad = W * scalePadding;
+      ctx.drawImage(img, pad, pad, W - pad*2, H - pad*2);
+    } else {
+      ctx.drawImage(img, 0, 0, W, H);
+    }
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+}
+
+function download(canvasId, filename) {
+  const canvas = document.getElementById(canvasId);
+  canvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, 'image/png', 1.0);
+}
+
+// ─── Render both canvases ───
+// Main icon: 满铺 honey 背景（SVG 里自带）
+renderToCanvas('iconMain', beeLogoSvg({ bgTransparent: false }));
+
+// Adaptive foreground: 透明背景 + 居中 66% 安全区
+// Android adaptive icon 实际显示时会裁切到 66% 内圆，所以蜜蜂需缩小到该区域内
+renderToCanvas('iconFg', beeLogoSvg({ bgTransparent: true }), { scalePadding: 0.17 });
+</script>
+</body>
+</html>

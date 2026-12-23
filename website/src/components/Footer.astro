@@ -1,0 +1,30 @@
+---
+import { t, type Locale } from '../i18n/strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tr = t(locale);
+const prefix = locale === 'zh' ? '/zh' : '';
+const home = locale === 'zh' ? '/zh/' : '/';
+const year = new Date().getFullYear();
+---
+
+<footer class="site">
+  <div class="links">
+    <a href={home}>{tr.nav.home}</a>
+    <a href={`${prefix}/privacy`}>{tr.nav.privacy}</a>
+    <a href={`${prefix}/terms`}>{tr.nav.terms}</a>
+    <a href={`${prefix}/support`}>{tr.nav.support}</a>
+    <a href="/design/">{tr.site.designLabel}</a>
+    <a href={tr.site.repoUrl} rel="noopener" target="_blank">{tr.site.repoLabel}</a>
+  </div>
+  <div>
+    © {year} {tr.site.brand} · sunxiaoyes@outlook.com
+  </div>
+  <div style="margin-top:6px; opacity:0.7;">
+    {tr.site.tagline}
+  </div>
+</footer>

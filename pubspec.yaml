@@ -1,0 +1,99 @@
+name: beeassets
+description: "BeeAssets · 蜜蜂家当 — 多类家当管理"
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.6.1
+  flutter: '3.27.3'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.19.0
+
+  # 状态与路由
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+  go_router: ^14.2.0
+
+  # 存储（Drift + SQLCipher 加密）
+  # 注：sqlcipher_flutter_libs 与 sqlite3_flutter_libs 互斥 —— 前者自带魔改版
+  # SQLite 支持 PRAGMA key，后者是明文版。选其一。
+  drift: ^2.20.2
+  sqlcipher_flutter_libs: ^0.6.4
+  sqlite3: ^2.4.5
+  path_provider: ^2.1.4
+  flutter_secure_storage: ^9.2.2
+
+  # 认证 / 系统能力
+  local_auth: ^2.3.0
+  url_launcher: ^6.3.0
+  package_info_plus: ^9.0.1
+
+  # 网络 / 加密 / 数值
+  dio: ^5.5.0
+  pointycastle: ^3.9.1
+  crypto: ^3.0.3
+  decimal: ^3.0.2
+
+  # UI
+  fl_chart: ^0.68.0
+  file_picker: ^8.1.2
+  flutter_svg: ^2.0.10+1
+
+  # 不接入任何崩溃上报 / 埋点 SDK（零遥测）。曾经接过的 Sentry / PostHog
+  # 已于 2026-12 移除，不要再引入。
+
+  # 本地通知（回访钩子：每日汇总 / 周报 / 波动提醒，全部在设备上生成）。
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.10.0
+  # 后台持仓波动检测：周期任务在独立 isolate 拉行情 + 检测（Android WorkManager
+  # 可靠；iOS BGAppRefreshTask 系统机会性调度，尽力）。
+  workmanager: ^0.5.2
+
+  # V1.1 启用：自动云盘备份，MVP 暂不集成
+  # flutter_cloud_sync:
+  #   path: ../BeeCount/packages/flutter_cloud_sync
+  # flutter_cloud_sync_icloud:
+  #   path: ../BeeCount/packages/flutter_cloud_sync_icloud
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+  # 构建代码生成
+  build_runner: ^2.4.11
+  riverpod_generator: ^2.4.3
+  drift_dev: ^2.20.2
+
+  # 静态检查
+  flutter_lints: ^5.0.0
+  custom_lint: ^0.6.4
+  riverpod_lint: ^2.3.12
+
+  # 测试工具
+  mocktail: ^1.0.4
+  alchemist: ^0.11.0
+  coverage: ^1.8.0
+
+  # Icon 生成（W2 放入 app_icon.png 后启用）
+  flutter_launcher_icons: ^0.14.1
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#F7C23B"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/icon/

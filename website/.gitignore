@@ -1,0 +1,21 @@
+# build output
+dist/
+.astro/
+
+# design/ 的拷贝，由 scripts/sync-design.mjs 在 dev / build 时生成
+public/design/
+
+# deps
+node_modules/
+
+# logs
+*.log
+
+# env
+.env
+.env.production
+
+# editor / OS
+.DS_Store
+.vscode/
+.idea/

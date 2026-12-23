@@ -1,0 +1,95 @@
+# ------- BeeAssets .gitignore -------
+# 改编自 BeeCount，但保留 CLAUDE.md 和 .claude/agents/ 纳入版本控制
+
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code — 保留 launch.json 到仓库（团队共享），但忽略本地 user settings
+# .vscode/
+
+# Claude Code — 保留规范 + agent，忽略本地 settings
+.claude/settings.local.json
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+**/build/
+
+# fvm — 保留 .fvmrc 锁版本，忽略整个 .fvm/ 工作目录
+.fvm/
+
+# Flutter gen-l10n 生成的本地化代码（重复生成即可，不入版本）
+lib/l10n/app_localizations*.dart
+
+# Symbolication
+app.*.symbols
+app.*.map.json
+
+# Android
+/android/app/debug
+/android/app/profile
+/android/app/release
+android/key.properties
+android/*.keystore
+android/app/*.keystore
+android/ci-debug.keystore
+android/.gradle/
+
+# Signing secrets (CI 解开 secrets 时落到这些位置)
+ios/ExportOptions.plist
+ios/build_certificate.p12
+ios/build_pp.mobileprovision
+*.p8
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Runner.xcworkspace/xcuserdata/
+ios/Runner.xcodeproj/xcuserdata/
+ios/Runner.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Coverage
+coverage/
+lcov.info
+
+# Temp
+.tmp
+tmp/
+
+# Workers (Cloudflare) —— 不跟踪 node_modules / wrangler 缓存
+workers/node_modules/
+workers/.wrangler/
+workers/package-lock.json
+
+# Secrets (生产环境变量，通过 --dart-define 注入)
+.env
+.env.*
+!.env.example
+
+# 临时本地文档（提审 / 备案 草稿）
+.docs/

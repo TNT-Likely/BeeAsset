@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>BeeAssets</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>BeeAssets</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>zh-Hans</string>
+	</array>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<!-- iPad section 已移除：TARGETED_DEVICE_FAMILY = "1"，iPhone-only。
+	     ASC 不再要求上传 iPad 截图 -->
+
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+
+	<!-- ── Privacy purpose strings ──
+	     即使 BeeAssets 不主动用相册/相机/麦克风/通讯录，引入的 file_picker /
+	     local_auth / flutter_secure_storage 等插件的 binary 里也引用了相关
+	     系统 API。Apple 静态扫描会要求 Info.plist 声明 purpose string，否则
+	     ITMS-90683 报错把 build 拒掉。
+	     文案要"用户视角"解释何时用到该权限；不真触发权限弹窗，只是合规。 -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>BeeAssets does not access your photos. This permission is declared because a bundled file-picker library references the photos API even when unused.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>BeeAssets does not save photos. This permission is declared because a bundled library references the photos API even when unused.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>BeeAssets does not use the camera. This permission is declared because a bundled library references the camera API even when unused.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>BeeAssets does not record audio. This permission is declared because a bundled library references the microphone API even when unused.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Used to unlock BeeAssets when the optional App Lock is enabled in Settings.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Used to save and read encrypted BeeAssets backup files you create or import.</string>
+	<!-- 后台持仓波动检测：iOS 传统 background fetch（系统机会性调度，尽力）。
+	     不用 BGTaskScheduler，避免标识符注册崩溃风险。 -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+</dict>
+</plist>

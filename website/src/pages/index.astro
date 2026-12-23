@@ -1,0 +1,52 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { t } from '../i18n/strings';
+
+const locale = 'en' as const;
+const tr = t(locale);
+const h = tr.home;
+
+// Dual store distribution — iOS via App Store, Android via Google Play.
+const appStoreUrl = 'https://apps.apple.com/app/id6763686675';
+const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.tntlikely.beeassets';
+// 开源仓库（源码 / issue / PR）。文案里的仓库地址统一取 strings.site.repoUrl。
+const repoUrl = tr.site.repoUrl;
+---
+
+<Layout title={tr.site.brand} description={h.lead} locale={locale} pathname="/">
+  <section class="hero">
+    <div class="badge">{h.badge}</div>
+    <h1>{h.title}</h1>
+    <p class="lead">{h.lead}</p>
+    <div class="ctas">
+      <a class="primary" href={appStoreUrl} rel="noopener" target="_blank">{h.ctaAppStore}</a>
+      <a class="primary" href={playStoreUrl} rel="noopener" target="_blank">{h.ctaPlay}</a>
+      <a class="secondary" href={repoUrl} rel="noopener" target="_blank">{h.ctaGitHub}</a>
+    </div>
+
+    <div class="previews">
+      <div class="preview preview-side">
+        <img src="/screenshots/holdings-en.png" alt="Holdings" loading="eager" width="1170" height="2532" />
+      </div>
+      <div class="preview preview-main">
+        <img src="/screenshots/dashboard-en.png" alt={h.previewAlt} loading="eager" width="1170" height="2532" />
+      </div>
+      <div class="preview preview-side">
+        <img src="/screenshots/analytics-en.png" alt="Analytics" loading="eager" width="1170" height="2532" />
+      </div>
+    </div>
+  </section>
+
+  <h2 class="section-title">{h.featuresTitle}</h2>
+  <div class="features">
+    {h.features.map((f) => (
+      <div class="card">
+        <div class="icon">{f.icon}</div>
+        <h3>{f.title}</h3>
+        <p>{f.body}</p>
+      </div>
+    ))}
+  </div>
+
+  <div class="note">{h.footerNote}</div>
+</Layout>

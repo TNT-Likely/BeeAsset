@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { t } from '../i18n/strings';
+
+const locale = 'en' as const;
+const tr = t(locale);
+const p = tr.support;
+---
+
+<Layout title={p.title} description={p.lead} locale={locale} pathname="/support">
+  <h1>{p.title}</h1>
+  <p class="subtitle">{p.lead}</p>
+
+  {p.sections.map((s) => (
+    <>
+      <h2>{s.h}</h2>
+      <p>{s.body}</p>
+      {s.items && (
+        <ul>
+          {s.items.map((it) => <li>{it}</li>)}
+        </ul>
+      )}
+    </>
+  ))}
+
+  <div class="note">{p.disclaimer}</div>
+  <p class="stamp">© {new Date().getFullYear()} {tr.site.brand}</p>
+</Layout>

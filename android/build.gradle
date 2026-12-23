@@ -1,0 +1,32 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = "../build"
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+// 历史遗留：曾经引入的 posthog_flutter / sentry_flutter 等插件源码声明
+// languageVersion = 1.6，Kotlin 2.2 编译器已不支持（"Language version 1.6 is no
+// longer supported"），所以强制把所有 subproject 的 Kotlin 编译任务拉到 1.8。
+// 这两个插件已于 2026-12 移除，现有插件都不再声明 languageVersion；这条规则
+// 已验证可构建，先保留，确认无影响后再删。
+subprojects {
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        kotlinOptions {
+            languageVersion = "1.8"
+            apiVersion = "1.8"
+        }
+    }
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}

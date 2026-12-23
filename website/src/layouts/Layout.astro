@@ -1,0 +1,164 @@
+---
+// 通用布局：头/脚 + 主题与语言初始化。
+// 主题：localStorage('bee-theme') 优先；否则跟随系统 prefers-color-scheme。
+// 语言：通过 props 传入，决定 <html lang> 与 header/footer 取词。
+
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { t, type Locale } from '../i18n/strings';
+
+interface Props {
+  title: string;
+  description?: string;
+  locale: Locale;
+  pathname: string; // 当前页相对路径，例如 '/' '/privacy' '/terms' '/support'
+}
+
+const { title, description, locale, pathname } = Astro.props;
+const tr = t(locale);
+// 首页 title 不重复品牌；其他页用 "页名 · 品牌"
+const fullTitle = title === tr.site.brand ? `${tr.site.brand} · ${tr.site.tagline}` : `${title} · ${tr.site.brand}`;
+const desc = description ?? tr.site.tagline;
+const htmlLang = locale === 'zh' ? 'zh-CN' : 'en';
+
+// 同页另一语言的 URL（用于语言切换 + hreflang）—— /zh 路径统一带尾斜杠
+const altLocale: Locale = locale === 'zh' ? 'en' : 'zh';
+const altPath = altLocale === 'en' ? pathname : (pathname === '/' ? '/zh/' : `/zh${pathname}`);
+const enPath = pathname;
+const zhPath = pathname === '/' ? '/zh/' : `/zh${pathname}`;
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <meta name="theme-color" content="#fbf8ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0e0c" media="(prefers-color-scheme: dark)" />
+
+    <link rel="alternate" hreflang="en" href={`https://assets.beejz.com${enPath}`} />
+    <link rel="alternate" hreflang="zh-CN" href={`https://assets.beejz.com${zhPath}`} />
+    <link rel="alternate" hreflang="x-default" href={`https://assets.beejz.com${enPath}`} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={`https://assets.beejz.com${pathname === '/' && locale === 'en' ? '' : pathname}`} />
+    <meta property="og:locale" content={locale === 'zh' ? 'zh_CN' : 'en_US'} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    {/* 防 FOUC：在样式阻塞前同步设置 data-theme */}
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('bee-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (_) {}
+      })();
+    </script>
+
+    {/*
+      语言自动适配 —— 优先级:
+        1. 用户切过语言(localStorage `preferredLang`)→ 强 honor,URL 不匹配就跳
+        2. 首访(无偏好)→ 按 navigator.language 跳到匹配语言;一致就 stay
+      只在 zh / en 之间切换;两端都用 location.replace 避免 history 污染。
+      script 必须在 <head> 同步执行(早于 body 渲染)以避免短暂闪英文页。
+    */}
+    <script is:inline>
+      (function () {
+        try {
+          var KEY = 'preferredLang';
+          var path = location.pathname;
+          var isZhPath = path === '/zh' || path === '/zh/' || path.indexOf('/zh/') === 0;
+          var pageLocale = isZhPath ? 'zh' : 'en';
+          var stored = localStorage.getItem(KEY);
+
+          function toZh(p) { return p === '/' ? '/zh/' : '/zh' + p; }
+          function toEn(p) { return p.replace(/^\/zh\/?/, '/'); }
+
+          if (stored === 'zh' || stored === 'en') {
+            // 用户偏好优先
+            if (stored === 'zh' && !isZhPath) {
+              location.replace(toZh(path) + location.search + location.hash);
+            } else if (stored === 'en' && isZhPath) {
+              location.replace(toEn(path) + location.search + location.hash);
+            }
+            return;
+          }
+
+          // 首访:按浏览器语言
+          var browser = (navigator.language || '').toLowerCase();
+          var browserPref = browser.indexOf('zh') === 0 ? 'zh' : 'en';
+
+          if (browserPref === pageLocale) {
+            // 一致,记下当前为偏好
+            localStorage.setItem(KEY, pageLocale);
+            return;
+          }
+          // 不一致,跳到浏览器匹配的语言
+          if (browserPref === 'zh') {
+            location.replace(toZh(path) + location.search + location.hash);
+          } else {
+            location.replace(toEn(path) + location.search + location.hash);
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <Header locale={locale} pathname={pathname} altPath={altPath} altLocale={altLocale} />
+    <main>
+      <slot />
+    </main>
+    <Footer locale={locale} />
+
+    {/* 主题/语言切换的运行时脚本 */}
+    <script is:inline>
+      (function () {
+        var btn = document.querySelector('[data-theme-toggle]');
+        if (!btn) return;
+        function current() {
+          var attr = document.documentElement.getAttribute('data-theme');
+          if (attr) return attr;
+          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        function paint() {
+          var mode = current();
+          btn.setAttribute('aria-label', mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+          var icon = btn.querySelector('.icon');
+          if (icon) icon.textContent = mode === 'dark' ? '☀' : '☾';
+          var label = btn.querySelector('.label');
+          if (label) label.textContent = mode === 'dark' ? 'Light' : 'Dark';
+        }
+        btn.addEventListener('click', function () {
+          var next = current() === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('bee-theme', next); } catch (_) {}
+          paint();
+        });
+        paint();
+      })();
+    </script>
+
+    {/* 语言切换 click → 保存 preferredLang,下次进站 honor 这个选择 */}
+    <script is:inline>
+      (function () {
+        var links = document.querySelectorAll('[data-set-lang]');
+        for (var i = 0; i < links.length; i++) {
+          links[i].addEventListener('click', function (e) {
+            try {
+              localStorage.setItem('preferredLang', e.currentTarget.getAttribute('data-set-lang'));
+            } catch (_) {}
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

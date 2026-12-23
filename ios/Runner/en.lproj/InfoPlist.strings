@@ -1,0 +1,3 @@
+/* App display name - English */
+CFBundleDisplayName = "BeeAssets";
+CFBundleName = "BeeAssets";

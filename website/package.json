@@ -1,0 +1,16 @@
+{
+  "name": "beeassets-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "node scripts/sync-design.mjs && astro dev",
+    "build": "node scripts/sync-design.mjs && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.1.0"
+  }
+}

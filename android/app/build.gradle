@@ -1,0 +1,120 @@
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+// ─── 加载 release 签名配置 ───
+// 本地：把 key.properties 放在 android/ 目录（不进 Git，见 .gitignore）
+// CI：workflow 里把 secrets 写成 android/key.properties + 拷 keystore 到 android/app/
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    namespace = "com.tntlikely.beeassets"
+    // Play 政策：2026-11-01 起应用必须 target Android 16（API 36），否则无法更新。
+    // Flutter 3.27.3 的 flutter.compileSdkVersion 固定 35，这里显式覆盖到 36
+    // （AGP 8.12.1 / Gradle 8.13 均支持）。插件子项目仍按各自配置编译，不受影响。
+    compileSdk = 36
+    // 与插件生态对齐（file_picker / sqlite3_flutter_libs 等均要求 27+）
+    ndkVersion = "27.0.12077973"
+
+    compileOptions {
+        // flutter_local_notifications 18.x 用了 java.time 等 Java 8+ API，
+        // minSdk 26 仍需 core library desugaring 兜底。
+        coreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_11
+    }
+
+    defaultConfig {
+        applicationId = "com.tntlikely.beeassets"
+        // CLAUDE.md 规定：minSdk 26（Android 8+）
+        minSdk = 26
+        // 同上：Play 政策要求 targetSdk ≥ 36。注意配套的 Manifest 里有
+        // enableOnBackInvokedCallback="false"（Android 16 会强制 predictive back
+        // 且不再回调 onBackPressed，Flutter 3.27 引擎不适配，需显式退出）。
+        targetSdk = 36
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreProperties['storeFile']) {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            } else {
+                // CI / 本地无 key.properties 时的降级：临时 keystore，能产 APK 但
+                // **不能**用于 Play 上架。生产打包必须配 key.properties。
+                def ciKeystorePath = new File(rootDir, "ci-debug.keystore")
+                if (!ciKeystorePath.exists()) {
+                    def javaHome = System.getenv('JAVA_HOME')
+                    def keytool = javaHome ? new File(javaHome, 'bin/keytool').absolutePath : 'keytool'
+                    try {
+                        project.logger.lifecycle("[signing] Generating CI debug keystore at ${ciKeystorePath.absolutePath}")
+                        def proc = new ProcessBuilder(
+                                keytool,
+                                '-genkey', '-noprompt',
+                                '-keystore', ciKeystorePath.absolutePath,
+                                '-storepass', 'android',
+                                '-keypass', 'android',
+                                '-alias', 'androiddebugkey',
+                                '-dname', 'CN=CI, OU=CI, O=CI, L=Mountain View, S=CA, C=US',
+                                '-validity', '10000',
+                                '-keyalg', 'RSA', '-keysize', '2048'
+                        ).redirectErrorStream(true).start()
+                        proc.waitFor()
+                    } catch (Throwable t) {
+                        project.logger.warn('[signing] Failed to generate CI debug keystore', t)
+                    }
+                }
+                if (ciKeystorePath.exists()) {
+                    storeFile ciKeystorePath
+                    storePassword 'android'
+                    keyAlias 'androiddebugkey'
+                    keyPassword 'android'
+                } else {
+                    def homeDebug = new File(System.getProperty('user.home'), '.android/debug.keystore')
+                    if (homeDebug.exists()) {
+                        storeFile homeDebug
+                        storePassword 'android'
+                        keyAlias 'androiddebugkey'
+                        keyPassword 'android'
+                    } else {
+                        project.logger.lifecycle('[signing] No keystore available; release APK 将 unsigned。')
+                    }
+                }
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.release
+            // R8 minify + resource shrink；ProGuard 规则在 proguard-rules.pro
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    // core library desugaring 运行时库（配合上面 coreLibraryDesugaringEnabled）。
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
+}
+
+flutter {
+    source = "../.."
+}

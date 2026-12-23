@@ -1,0 +1,121 @@
+name: CI
+
+# PR / push 到 main 时跑：
+#   1. flutter analyze（info 也算失败，本地先跑干净）
+#   2. flutter test（全套；真实行情网关的 network suite 默认 skip）
+#   3. workers/ TypeScript 类型检查 + Wrangler 配置离线校验
+#   4. website/ 构建（含 design/ 设计稿的同步）
+#
+# 签名 / 上架 / GitHub Release 走 release.yml。这个 workflow 不读任何 secret，
+# 所以 fork 的 PR 也能照常跑（Cloudflare 不会为 fork 的 PR 构建官网，所以这里自己验）。
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.27.3"
+
+jobs:
+  flutter:
+    name: Flutter analyze + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter ${{ env.FLUTTER_VERSION }}
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: "stable"
+          cache: true
+
+      - name: flutter pub get
+        run: flutter pub get
+
+      # lib/l10n/app_localizations*.dart 是生成物、不入版本库，干净 checkout 里没有。
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+  workers:
+    name: Workers typecheck + config
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: workers
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: pnpm
+          cache-dependency-path: workers/pnpm-lock.yaml
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      # 不登录、不上传：只校验 wrangler.toml 合法、Worker 能打包。
+      # wrangler.toml 里不应该出现 routes（官方域名在 Dashboard 绑定），
+      # 这里能提前发现有人把它加回来。
+      - name: Wrangler config (dry run)
+        run: npx wrangler deploy --dry-run --outdir /tmp/wrangler-dry
+
+  website:
+    name: Website build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: pnpm
+          cache-dependency-path: website/pnpm-lock.yaml
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # build 脚本会先把仓库根 design/index.html 同步到 public/design/
+      - name: Build
+        run: pnpm build

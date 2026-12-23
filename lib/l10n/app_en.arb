@@ -1,0 +1,654 @@
+{
+  "@@locale": "en",
+
+  "appName": "BeeAssets",
+  "welcomeTitle": "BeeAssets",
+  "welcomeSubtitle": "See every asset you own.",
+
+  "onboardingSlide1Title": "BeeAssets",
+  "onboardingSlide1Subtitle": "Tend to your wealth, like bees tend to honey.",
+
+  "onboardingSlide2Title": "Every asset, in one place.",
+  "onboardingSlide2Subtitle": "Stocks, funds, crypto, ETFs, real estate, cash — all together.",
+
+  "onboardingSlide3Title": "Your data stays on your phone.",
+  "onboardingSlide3Subtitle": "We never see it. No account. Nothing uploaded.",
+
+  "actionSkip": "Skip",
+  "actionNext": "Next",
+  "actionGetStarted": "Get started",
+
+  "onboardingPrefsTitle": "Make it yours",
+  "onboardingPrefsSubtitle": "Choose your language, theme, and base currency. You can change these anytime in Settings.",
+  "onboardingPrefsLanguage": "LANGUAGE",
+  "onboardingPrefsTheme": "THEME",
+  "onboardingPrefsBaseCurrency": "BASE CURRENCY",
+
+  "screenDashboard": "Dashboard",
+  "screenHoldings": "Holdings",
+  "screenTransactions": "Transactions",
+  "screenAnalytics": "Analytics",
+  "screenSettings": "Settings",
+  "screenAssetDetail": "Asset Detail",
+  "screenAddAsset": "Add Asset",
+  "screenLock": "Unlock",
+  "placeholderTodo": "TODO: will be implemented in a later week",
+
+  "navDashboard": "Home",
+  "navHoldings": "Holdings",
+  "navTransactions": "Activity",
+  "navAnalytics": "Analytics",
+  "navSettings": "Settings",
+
+  "dashboardTotalAssets": "TOTAL ASSETS · CNY",
+  "dashboardToday": "Today",
+  "dashboardAllocation": "Allocation",
+  "dashboardViewAnalysis": "View analysis",
+  "dashboardWatchlist": "Top holdings",
+  "dashboardViewAll": "View all",
+  "dashboardGreeting": "Good day 🐝",
+  "dashboardQuickActionBuy": "Buy",
+  "dashboardQuickActionMarket": "Market",
+  "dashboardQuickActionActivity": "Activity",
+  "dashboardQuickActionBee": "Bee",
+
+  "range1D": "1D",
+  "range1W": "1W",
+  "range1M": "1M",
+  "range3M": "3M",
+  "range6M": "6M",
+  "range1Y": "1Y",
+  "range2Y": "2Y",
+  "range5Y": "5Y",
+  "rangeAll": "Max",
+
+  "chartPeriodPast1W": "Past 1W",
+  "chartPeriodPast1M": "Past 1M",
+  "chartPeriodPast3M": "Past 3M",
+  "chartPeriodPast6M": "Past 6M",
+  "chartPeriodPast1Y": "Past 1Y",
+  "chartPeriodPast2Y": "Past 2Y",
+  "chartPeriodPast5Y": "Past 5Y",
+  "chartPeriodAll": "Max",
+
+  "categoryAll": "All",
+  "categoryStock": "Stocks",
+  "categoryCrypto": "Crypto",
+  "categoryEtf": "ETF",
+  "categoryFund": "Funds",
+  "categoryCommodity": "Commodity",
+  "categoryCash": "Cash",
+  "categoryOther": "Other",
+
+  "holdingsSearchHint": "Search symbol or name",
+  "holdingsSectionTitle": "HOLDINGS",
+  "holdingsSortByValue": "By value",
+  "holdingsSortByChange": "By change",
+  "holdingsSortByName": "A–Z",
+  "holdingsEmptyTitle": "No matching assets",
+  "holdingsEmptySubtitle": "Try a different keyword or clear the category filter.",
+
+  "detailMyPosition": "MY POSITION",
+  "detailCost": "Cost",
+  "detailCumulative": "total",
+  "detailTransactionsTitle": "Transactions",
+  "detailNoTransactions": "No transactions yet.",
+  "detailNotFoundTitle": "Asset not found",
+  "detailNotFoundSubtitle": "This asset may have been removed or was never added.",
+  "detailDisclaimer": "Prices for reference only. Not investment advice.",
+
+  "txTypeBuy": "Buy",
+  "txTypeSell": "Sell",
+  "txTypeDividend": "Dividend",
+  "txTypeDeposit": "Deposit",
+  "txTypeWithdraw": "Withdraw",
+  "txTypeAll": "All",
+  "transactionsMonthlyNet": "This month net in",
+  "transactionsMonthlyOut": "This month net out",
+  "transactionsEmptyTitle": "No transactions yet",
+  "transactionsEmptySubtitle": "Add your first transaction to start logging activity.",
+  "transactionsAssetUnknown": "Unknown asset",
+  "transactionsAddHint": "Go to asset detail to add a transaction",
+  "transactionDeleteConfirm": "Delete this transaction? This will affect your holding's cost basis.",
+  "transactionDeleteSuccess": "Transaction deleted",
+  "transactionDeleteFailed": "Failed to delete",
+  "addTxTitle": "New transaction",
+  "addTxQuantityLabel": "Quantity",
+  "addTxPriceLabel": "Unit price",
+  "addTxAmountLabel": "Amount",
+  "addTxDateLabel": "Date",
+  "addTxNotesLabel": "Notes (optional)",
+  "addTxSubmit": "Save",
+  "addTxSubmitSuccess": "Saved",
+  "addTxErrorQuantity": "Quantity must be > 0",
+  "addTxErrorPrice": "Unit price must be ≥ 0",
+  "addTxErrorAmount": "Amount must be > 0",
+  "addTxErrorFutureDate": "Date cannot be in the future",
+  "addTxErrorUnknown": "Failed to save",
+  "addTxPickAssetTitle": "Pick an asset",
+  "addTxPickAssetEmpty": "Add an asset first on the Holdings tab",
+
+  "commonLoading": "Loading…",
+  "commonRetry": "Retry",
+  "commonErrorTitle": "Something went wrong",
+  "commonErrorSubtitle": "Check your connection and try again.",
+  "commonCancel": "Cancel",
+  "commonOk": "OK",
+  "commonDelete": "Delete",
+
+  "holdingsDeleteTitle": "Delete this asset?",
+  "holdingsDeleteSubtitle": "{symbol} and all its transactions will be removed. This cannot be undone.",
+  "@holdingsDeleteSubtitle": {
+    "placeholders": { "symbol": { "type": "String" } }
+  },
+  "holdingsDeleteSuccess": "Deleted",
+  "holdingsDeleteFailed": "Failed to delete",
+
+  "settingsSectionAppearance": "Appearance",
+  "settingsSectionPreferences": "Preferences",
+  "settingsSectionData": "Data",
+  "settingsSectionAbout": "About",
+  "settingsTheme": "Theme",
+  "settingsThemeSystem": "System",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsAccent": "Accent",
+  "settingsAccentHoney": "Honey",
+  "settingsAccentGreen": "Forest",
+  "settingsAccentViolet": "Violet",
+  "settingsAccentBlue": "Ocean",
+  "settingsAccentPink": "Blossom",
+  "settingsLanguage": "Language",
+  "settingsLanguageSystem": "System",
+  "settingsLanguageZh": "简体中文",
+  "settingsLanguageEn": "English",
+  "settingsBaseCurrency": "Base currency",
+  "settingsBaseCurrencyHint": "Total assets shown in this currency; others converted via FX.",
+  "settingsPriceColor": "Gain / loss colors",
+  "settingsPriceColorFollow": "Follow system",
+  "settingsPriceColorRedUp": "Red up, green down (CN)",
+  "settingsPriceColorGreenUp": "Green up, red down (Global)",
+  "settingsPriceColorPreview": "Preview: +12.34%",
+  "settingsAppLock": "App Lock",
+  "settingsAppLockHint": "Face ID / Touch ID / system passcode on launch",
+  "settingsBackupExport": "Export backup",
+  "settingsBackupImport": "Import backup",
+  "settingsBackupLastAt": "Last backup: {date}",
+  "@settingsBackupLastAt": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "settingsBackupNever": "Never backed up",
+  "settingsAnalytics": "Analytics",
+  "settingsLegal": "Terms & Privacy",
+  "settingsAbout": "About BeeAssets",
+  "settingsVersion": "Version {version}",
+  "@settingsVersion": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+
+  "analyticsTitle": "Analytics",
+  "analyticsKpiTotalValue": "Total value",
+  "analyticsKpiTotalProfit": "Total profit",
+  "analyticsKpiHoldings": "Holdings",
+  "analyticsSectionAllocation": "Allocation",
+  "analyticsAllocationTargetVsCurrent": "Target vs current",
+  "analyticsSectionTopHoldings": "Top holdings",
+  "analyticsEmptyTitle": "No data yet",
+  "analyticsEmptySubtitle": "Add your first asset to unlock allocation & profit insights.",
+  "analyticsSubtitleAsOf": "As of {time}",
+  "@analyticsSubtitleAsOf": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "analyticsKpiProfitPct": "Return %",
+  "analyticsAllocationTarget": "Target {pct}%",
+  "allocationTargetTitle": "Allocation targets",
+  "allocationTargetSubtitle": "Set your ideal mix per category",
+  "allocationTargetTotal": "Total {pct}%",
+  "@allocationTargetTotal": {
+    "placeholders": { "pct": { "type": "String" } }
+  },
+  "allocationTargetOverflow": "Above 100% — please reduce",
+  "allocationTargetReset": "Reset to default",
+  "allocationTargetSave": "Save",
+  "allocationTargetSaved": "Targets saved",
+  "@analyticsAllocationTarget": {
+    "placeholders": { "pct": { "type": "int" } }
+  },
+  "analyticsBeeInsightTitle": "Bee Insights",
+  "analyticsBeeInsightBadge": "NEW",
+  "analyticsBeeInsightComing": "Add at least 3 holdings and a short note based on your cumulative return will appear here.",
+  "analyticsBeeInsightPositive": "Cumulative return {pct}%. Compare the allocation card above with your targets to see where you are over or under.",
+  "@analyticsBeeInsightPositive": {
+    "placeholders": { "pct": { "type": "String" } }
+  },
+  "analyticsBeeInsightNegative": "Cumulative return {pct}%. Compare the allocation card above with your targets to see where you are over or under.",
+  "@analyticsBeeInsightNegative": {
+    "placeholders": { "pct": { "type": "String" } }
+  },
+  "analyticsInsightAction": "Got it",
+
+  "settingsSectionPrefs": "Preferences",
+  "settingsSectionHelp": "Help",
+  "settingsDarkMode": "Dark mode",
+  "settingsPush": "Push notifications",
+  "settingsPrivacyHide": "Privacy: hide amounts by default",
+  "settingsHelpFeedback": "Help & feedback",
+  "settingsOpenSource": "Open source",
+  "settingsOpenSourceSubtitle": "Free and open source. View the code or report issues on GitHub.",
+
+  "settingsQuoteGateway": "Quote gateway",
+  "settingsQuoteGatewayOfficial": "Using the official public gateway",
+  "settingsQuoteGatewayCustom": "Self-hosted · {host}",
+  "@settingsQuoteGatewayCustom": {
+    "placeholders": { "host": { "type": "String" } }
+  },
+  "settingsQuoteGatewayHint": "Where quote requests are sent. The official public gateway is used by default; you can also deploy your own Worker and enter it here. Requests only carry ticker symbols, never personal information.",
+  "settingsQuoteGatewayCurrent": "Currently active",
+  "settingsQuoteGatewayUrlLabel": "Gateway URL",
+  "settingsQuoteGatewayUrlHint": "e.g. https://bee-gateway.your-subdomain.workers.dev",
+  "settingsQuoteGatewayTest": "Test connection",
+  "settingsQuoteGatewayTestOk": "Connected · {ms} ms",
+  "@settingsQuoteGatewayTestOk": {
+    "placeholders": { "ms": { "type": "String" } }
+  },
+  "settingsQuoteGatewayTestFail": "Connection failed · {reason}",
+  "@settingsQuoteGatewayTestFail": {
+    "placeholders": { "reason": { "type": "String" } }
+  },
+  "settingsQuoteGatewaySave": "Save and use",
+  "settingsQuoteGatewaySaved": "Switched to your gateway",
+  "settingsQuoteGatewayReset": "Use the official gateway",
+  "settingsQuoteGatewayResetDone": "Back to the official gateway",
+  "settingsQuoteGatewayInvalid": "That address doesn't look valid. Please check it and try again.",
+  "settingsQuoteGatewayUnchanged": "This address is already in use",
+  "settingsQuoteGatewayHowTo": "Self-hosting guide",
+  "settingsQuoteGatewayErrTimeout": "Timed out",
+  "settingsQuoteGatewayErrConnection": "Could not connect",
+  "settingsQuoteGatewayErrCertificate": "Certificate check failed",
+  "settingsQuoteGatewayErrStatus": "The server returned an error",
+  "settingsQuoteGatewayErrBody": "This is not a quote gateway",
+  "helpContactTitle": "Contact us",
+  "helpContactBody": "Got a question or feedback? Email us:",
+  "helpCopyEmail": "Copy email",
+  "helpOpenMail": "Open mail app",
+  "helpEmailCopiedToast": "Email copied: {email}",
+  "@helpEmailCopiedToast": {
+    "placeholders": { "email": { "type": "String" } }
+  },
+  "linkCopiedToClipboard": "Link copied: {url}",
+  "@linkCopiedToClipboard": {
+    "placeholders": { "url": { "type": "String" } }
+  },
+  "settingsWhatsNew": "What's new",
+  "settingsAboutFooter": "BeeAssets v{version} · 🐝 Made with care",
+  "@settingsAboutFooter": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+
+  "backupExportTitle": "Export backup",
+  "backupExportHint": "Creates an encrypted JSON file. Don't lose the password — we can't help recover.",
+  "backupExportPasswordLabel": "Backup password",
+  "backupExportPasswordConfirm": "Confirm password",
+  "backupExportCreate": "Create backup",
+  "backupExportSuccess": "Backup saved",
+  "backupExportFailed": "Backup failed",
+  "backupImportTitle": "Import backup",
+  "backupImportHint": "Pick a backup file and enter its password. Import overwrites current data.",
+  "backupImportSelect": "Select backup file",
+  "backupImportPasswordLabel": "Backup password",
+  "backupImportConfirm": "Import",
+  "backupImportSuccess": "Import complete",
+  "backupImportFailed": "Import failed",
+  "backupImportFailedPassword": "Wrong password, please try again",
+  "backupImportFailedFormat": "Unrecognized format. Please pick a .json backup file",
+  "backupImportLoading": "Decrypting…",
+  "backupPasswordMismatch": "Passwords don't match",
+  "backupPasswordTooShort": "Password must be at least 6 chars",
+
+  "legalTermsTitle": "Terms",
+  "legalPrivacyTitle": "Privacy",
+  "legalDisclaimerTitle": "Disclaimer",
+  "legalBody": "Prices are aggregated from public gateways for reference only. This app does not provide trading, does not collect any personal information, and does not upload user data.",
+
+  "dashboardEmptyTitle": "No assets yet",
+  "dashboardEmptySubtitle": "Add your first asset to start tracking your wealth.",
+  "dashboardAddFirstAsset": "Add your first asset",
+  "dashboardTrendPlaceholder": "Once you've held for a while, your trend will show here.",
+  "detailHistoryUnavailable": "No history for this asset (try other periods).",
+  "dashboardTrendSyntheticHint": "Sample · we'll start tracking real history from today",
+  "analyticsPeriodAccumulating": "Building period data — real changes will show as you keep using the app",
+
+  "unitWan": "K",
+  "unitK": "K",
+  "unitM": "M",
+
+  "debugSeedDemo": "DEBUG · Seed sample data",
+  "debugClearAll": "DEBUG · Clear all assets",
+  "debugSeedDone": "Sample data seeded",
+  "debugClearDone": "All cleared",
+  "debugActionFailed": "Operation failed",
+
+  "addAssetStepCategoryTitle": "Add\nAsset",
+  "addAssetStepCategorySubtitle": "Pick an asset category to start tracking your holdings.",
+  "addAssetStepFormTitle": "Position details",
+  "addAssetCategorySubStock": "US · A-share · HK",
+  "addAssetCategorySubCrypto": "BTC · ETH · Layer-1",
+  "addAssetCategorySubEtf": "Index · Sector · Thematic",
+  "addAssetCategorySubFund": "Public · MM · QDII",
+  "addAssetCategorySubCommodity": "Gold · Oil · Silver",
+  "addAssetCategorySubCash": "CNY · USD · Deposits",
+  "addAssetCategorySubOther": "Property · Bonds · Custom",
+  "addAssetHeroBadge": "Smart import",
+  "addAssetHeroTitle": "Import all at once\nno manual typing",
+  "addAssetHeroSubtitle": "Screenshot · Portfolio code · Statement · Connect account",
+  "addAssetHeroComingSoon": "Coming soon",
+  "addAssetHeroComingSoonToast": "Smart import is on the way 🐝",
+  "addAssetDividerOrManual": "Or pick a category manually",
+  "addAssetSymbolLabel": "Symbol",
+  "addAssetSymbolHint": "e.g. NVDA · BTC · 510300",
+  "addAssetDisplayNameLabel": "Name",
+  "addAssetDisplayNameHint": "e.g. NVIDIA · Bitcoin · CSI 300",
+  "addAssetQuantityLabel": "Quantity",
+  "addAssetCostLabel": "Cost price (per unit)",
+  "addAssetCurrencyLabel": "Currency",
+  "addAssetSubmit": "Save",
+  "addAssetSubmitting": "Saving…",
+  "addAssetSubmitSuccess": "Added",
+  "addAssetErrorSymbolEmpty": "Symbol is required",
+  "addAssetErrorNameEmpty": "Name is required",
+  "addAssetErrorQuantityInvalid": "Quantity must be > 0",
+  "addAssetErrorCostInvalid": "Cost price is invalid",
+  "addAssetErrorDuplicate": "This symbol is already added",
+  "addAssetErrorUnknown": "Failed to add",
+  "addAssetErrorAmount": "Enter a valid amount",
+
+  "lockReason": "Unlock BeeAssets to view your portfolio",
+  "lockReasonFace": "Unlock with Face ID",
+  "lockReasonFinger": "Unlock with fingerprint",
+  "lockTagline": "Tend to your wealth, like bees tend to honey.",
+  "lockLastSeen": "PORTFOLIO · LAST SEEN",
+  "lockTapPrompt": "Tap to unlock with Face ID",
+  "lockTapPromptFace": "Tap to unlock with Face ID",
+  "lockTapPromptFinger": "Tap to unlock with fingerprint",
+  "lockScanning": "Scanning…",
+  "lockUsePasscode": "Use device passcode",
+  "lockEnterPin": "Enter PIN",
+  "lockUsePin": "Use PIN instead",
+  "lockSetupPinTitle": "Set a 4-digit PIN",
+  "lockSetupPinSubtitle": "Used to verify when disabling App Lock",
+  "lockConfirmPinTitle": "Confirm your PIN",
+  "lockPinMismatch": "PINs don't match, try again",
+  "lockPinIncorrect": "Incorrect PIN",
+  "settingsAppLockUnavailable": "Set up Face ID or device passcode in system settings first",
+  "addAssetPurchaseDate": "Start date",
+  "addAssetPurchaseDateToday": "Today",
+  "addAssetStartDateHintHolding": "Date of the first buy transaction we'll record.",
+  "addAssetStartDateHintSingle": "Date used for the initial balance entry.",
+  "addAssetAmountSubtitleHolding": "Enter quantity and cost price for this holding.",
+  "addAssetAmountSubtitleSingle": "Enter the amount you currently hold.",
+  "addAssetTxPreviewHolding": "Will record first buy: {qty}{unit} × {currency}{price} = {currency}{total}",
+  "@addAssetTxPreviewHolding": {
+    "placeholders": {
+      "qty": { "type": "String" },
+      "unit": { "type": "String" },
+      "currency": { "type": "String" },
+      "price": { "type": "String" },
+      "total": { "type": "String" }
+    }
+  },
+  "addAssetTxPreviewSingle": "Will record initial entry: {currency}{total}",
+  "@addAssetTxPreviewSingle": {
+    "placeholders": {
+      "currency": { "type": "String" },
+      "total": { "type": "String" }
+    }
+  },
+  "txTypeInterest": "Interest",
+  "analyticsPeriodMonth": "M",
+  "analyticsPeriodYear": "Y",
+  "analyticsPeriodAll": "Max",
+  "analyticsHeatmapTitle": "Daily P/L heatmap",
+  "analyticsHeatmapLoss": "Loss",
+  "analyticsHeatmapGain": "Gain",
+
+  "addAssetAmountLabel": "Amount · {currency}",
+  "@addAssetAmountLabel": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+  "addAssetAmountHeader": "{action} · {symbol}",
+  "@addAssetAmountHeader": {
+    "placeholders": {
+      "action": { "type": "String" },
+      "symbol": { "type": "String" }
+    }
+  },
+  "addAssetActionBuy": "Buy",
+  "addAssetActionDeposit": "Deposit",
+  "addAssetActionAdd": "Add",
+  "addAssetQtyPreview": "≈ {qty}{unit} · @ {currency}{price}",
+  "@addAssetQtyPreview": {
+    "placeholders": {
+      "qty": { "type": "String" },
+      "unit": { "type": "String" },
+      "currency": { "type": "String" },
+      "price": { "type": "String" }
+    }
+  },
+  "addAssetPriceLoading": "Loading price…",
+  "addAssetPriceUnknown": "Price unknown · amount will be total valuation",
+  "addAssetCurrentPrice": "Current",
+  "addAssetTotalCost": "Total cost",
+  "addAssetFillAtMarket": "Use market price",
+  "addAssetCostEqualsMarket": "At market",
+  "addAssetCostAboveMarket": "{pct}% above market",
+  "@addAssetCostAboveMarket": {
+    "placeholders": { "pct": { "type": "String" } }
+  },
+  "addAssetCostBelowMarket": "{pct}% below market",
+  "@addAssetCostBelowMarket": {
+    "placeholders": { "pct": { "type": "String" } }
+  },
+  "addAssetCostTapMarket": "Tap to use market",
+  "addAssetTotalBuy": "Total buy",
+  "addAssetTotalDeposit": "Total deposit",
+  "addAssetTotalAdd": "Total added",
+  "addAssetSubtotalHint": "Enter quantity and cost",
+  "addAssetSubtotalFormula": "{qty} × {currency}{price}",
+  "@addAssetSubtotalFormula": {
+    "placeholders": {
+      "qty": { "type": "String" },
+      "currency": { "type": "String" },
+      "price": { "type": "String" }
+    }
+  },
+  "addAssetQuickQty": "{qty}{unit}",
+  "@addAssetQuickQty": {
+    "placeholders": {
+      "qty": { "type": "String" },
+      "unit": { "type": "String" }
+    }
+  },
+  "addAssetUnitShare": " shares",
+  "addAssetUnitPiece": " units",
+  "addAssetUnitCoin": "",
+  "addAssetUnitGram": " g",
+  "addAssetUnitOunce": " oz",
+  "addAssetUnitBarrel": " bbl",
+  "addAssetUnitMMBtu": " MMBtu",
+  "addAssetUnitPound": " lb",
+  "addAssetUnitUnit": " units",
+  "addAssetSwapCommodityVariant": "Switch to {unit}/{currency}",
+  "@addAssetSwapCommodityVariant": {
+    "placeholders": {
+      "unit": { "type": "String" },
+      "currency": { "type": "String" }
+    }
+  },
+
+  "addAssetSearchHint": "Search symbol or name",
+  "addAssetSearchHintByCategory": "Search in {category}",
+  "@addAssetSearchHintByCategory": {
+    "placeholders": {
+      "category": { "type": "String" }
+    }
+  },
+  "addAssetSearchPrompt": "Type a symbol or name, e.g. NVDA, Apple, Bitcoin.",
+  "addAssetSearchEmptyTitle": "No matching asset",
+  "addAssetSearchEmptySubtitle": "Try a different keyword, or enter manually below.",
+  "addAssetSearchManualEntry": "Not found? Enter manually",
+  "addAssetSearchHot": "Trending",
+  "addAssetSearchBannerHint": "{category} · Search symbol or name",
+  "@addAssetSearchBannerHint": {
+    "placeholders": {
+      "category": { "type": "String" }
+    }
+  },
+  "addAssetSearchBannerManual": "{category} · Type an asset name",
+  "@addAssetSearchBannerManual": {
+    "placeholders": {
+      "category": { "type": "String" }
+    }
+  },
+  "addAssetSearchManualCreate": "Create “{query}” manually",
+  "@addAssetSearchManualCreate": {
+    "placeholders": {
+      "query": { "type": "String" }
+    }
+  },
+  "addAssetContinue": "Continue",
+  "addAssetConfirmTitle": "Confirm",
+  "addAssetConfirmRowQuantity": "Quantity",
+  "addAssetConfirmRowCostPrice": "Cost price",
+  "addAssetConfirmRowTotalCost": "Total cost",
+  "addAssetConfirmRowCurrency": "Currency",
+  "addAssetConfirmRowCategory": "Category",
+  "addAssetConfirmAction": "Add to portfolio",
+  "addAssetConfirmModify": "Edit",
+  "addAssetDisclaimerStock": "Quotes auto-update daily after add; cost price stored as your entered buy price.",
+  "addAssetDisclaimerEtf": "ETF market price may trade at a premium or discount to NAV (IOPV).",
+  "addAssetDisclaimerCrypto": "Crypto assets fluctuate 24/7. This app only tracks holdings; no trading.",
+  "addAssetDisclaimerFund": "Mutual fund NAV updates at T+1, synced after daily close.",
+  "addAssetDisclaimerCommodity": "Metal / oil prices change constantly; this app only tracks positions.",
+  "addAssetDisclaimerCash": "Converted to your base currency for total asset calculation.",
+  "addAssetDisclaimerOther": "Manually added assets do not auto-update; adjust the estimated value in the detail page.",
+
+  "stockMarketAll": "All",
+  "stockMarketCnA": "A-share",
+  "stockMarketHk": "HK",
+  "stockMarketUs": "US",
+  "stockMarketOther": "Other",
+
+  "addAssetSearchBannerCount": "{category} · {count} options",
+  "@addAssetSearchBannerCount": {
+    "placeholders": {
+      "category": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "addAssetSearchBannerUnit": "Unit {unit}",
+  "@addAssetSearchBannerUnit": {
+    "placeholders": {
+      "unit": { "type": "String" }
+    }
+  },
+  "catalogCommodityUnit": "by item",
+
+  "catalogCashCny": "Chinese Yuan",
+  "catalogCashUsd": "US Dollar",
+  "catalogCashHkd": "HK Dollar",
+  "catalogCashEur": "Euro",
+  "catalogCashJpy": "Japanese Yen",
+  "catalogCashGbp": "British Pound",
+  "catalogCashChf": "Swiss Franc",
+  "catalogCashAud": "Australian Dollar",
+  "catalogCashCad": "Canadian Dollar",
+  "catalogCashSgd": "Singapore Dollar",
+  "catalogCashKrw": "Korean Won",
+  "catalogCashTwd": "Taiwan Dollar",
+  "catalogCashThb": "Thai Baht",
+  "catalogCashInr": "Indian Rupee",
+  "catalogCashNzd": "NZ Dollar",
+  "catalogCashAed": "UAE Dirham",
+  "catalogCashSar": "Saudi Riyal",
+  "catalogCashRub": "Russian Ruble",
+  "catalogCashBrl": "Brazilian Real",
+  "catalogCashMxn": "Mexican Peso",
+  "catalogCashMyr": "Malaysian Ringgit",
+  "catalogCashPhp": "Philippine Peso",
+  "catalogCashVnd": "Vietnamese Dong",
+  "catalogCashIdr": "Indonesian Rupiah",
+  "catalogCashTry": "Turkish Lira",
+  "catalogCashZar": "South African Rand",
+  "catalogCashSub": "Cash on hand",
+
+  "catalogCommodityGold": "Gold",
+  "catalogCommodityGoldDomestic": "Gold · CN",
+  "catalogCommoditySilver": "Silver",
+  "catalogCommoditySilverDomestic": "Silver · CN",
+  "catalogCommodityPlatinum": "Platinum",
+  "catalogCommodityWti": "WTI Crude",
+  "catalogCommodityBrent": "Brent",
+  "catalogCommodityGas": "Natural Gas",
+  "catalogCommodityCopper": "Copper",
+  "catalogCommodityPalladium": "Palladium",
+  "catalogCommoditySubMetal": "Precious metal",
+  "catalogCommoditySubMetalCny": "Precious metal · g/CNY",
+  "catalogCommoditySubEnergy": "Energy",
+  "catalogCommoditySubIndustrial": "Industrial metal",
+
+  "catalogOtherRealEstate": "Real estate",
+  "catalogOtherVehicle": "Vehicle",
+  "catalogOtherArt": "Artwork",
+  "catalogOtherPE": "Private equity",
+  "catalogOtherBond": "Bonds",
+  "catalogOtherInsurance": "Insurance",
+  "catalogOtherReceivable": "Receivables",
+  "catalogOtherCustom": "Custom",
+  "catalogOtherManual": "Manual entry",
+  "catalogOtherCustomName": "Manual symbol and valuation",
+  "addAssetOtherNameHint": "Name this asset (e.g. Brooklyn Apartment)",
+  "addAssetEditNameTitle": "Edit display name",
+  "addAssetEditNameHint": "A name you'll remember",
+  "catalogOtherSubRealEstate": "Self-held residence · valuation",
+  "catalogOtherSubVehicle": "Used market valuation · personal vehicle",
+  "catalogOtherSubArt": "Calligraphy / Sculpture / Luxury",
+  "catalogOtherSubPE": "Primary market · pre-IPO",
+  "catalogOtherSubBond": "Government / corporate",
+  "catalogOtherSubInsurance": "Annuity / Critical illness / Savings",
+  "catalogOtherSubReceivable": "Loans / Construction receivables",
+  "catalogOtherSubCustom": "Fully custom",
+  "settingsNotifications": "Notifications",
+  "notifDailyTitle": "Today's assets",
+  "notifDailyBody": "Now {total}, {change} vs yesterday",
+  "@notifDailyBody": {
+    "placeholders": { "total": { "type": "String" }, "change": { "type": "String" } }
+  },
+  "notifDailyBodyGeneric": "Open to see how your assets moved today",
+  "notifWeeklyTitle": "Weekly recap",
+  "notifWeeklyBody": "Now {total}, {change} this week",
+  "@notifWeeklyBody": {
+    "placeholders": { "total": { "type": "String" }, "change": { "type": "String" } }
+  },
+  "notifWeeklyBodyGeneric": "Open to see this week's performance",
+  "notifMoveTitle": "Big move",
+  "notifMoveBody": "Your {name} moved {change} today",
+  "@notifMoveBody": {
+    "placeholders": { "name": { "type": "String" }, "change": { "type": "String" } }
+  },
+  "notifChannelSummaryName": "Net worth summary",
+  "notifChannelSummaryDesc": "Daily and weekly net worth recaps",
+  "notifChannelMoveName": "Big moves",
+  "notifChannelMoveDesc": "Alerts when a holding moves sharply",
+  "notifSettingsHeaderHint": "All local — nothing leaves your device",
+  "notifSettingsDailyTitle": "Daily summary",
+  "notifSettingsDailyHint": "A recap of your assets each evening",
+  "notifSettingsWeeklyTitle": "Weekly report",
+  "notifSettingsWeeklyHint": "This week's changes, Sunday evening",
+  "notifSettingsMoveTitle": "Big move alerts",
+  "notifSettingsMoveHint": "Alert when a holding moves sharply",
+  "notifSettingsTime": "Time",
+  "notifSettingsPermissionOff": "Notifications are off in system settings. Tap to open Settings.",
+  "notifPermissionGrantFailed": "Couldn't enable notifications"
+}
