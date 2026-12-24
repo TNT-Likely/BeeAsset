@@ -153,16 +153,35 @@ BeeAssets is free with no in-app purchases. If it is useful to you, a coffee is 
 [![PayPal](https://img.shields.io/badge/PayPal-Donate-0070BA?logo=paypal&logoColor=white&style=for-the-badge)](https://paypal.me/sunxiaoyes)
 [![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/sunxiao)
 
+<details>
+<summary>Alipay / WeChat QR codes</summary>
+
+| Alipay | WeChat Pay |
+|:---:|:---:|
+| <img src="docs/donate/alipay.png" width="160" alt="Alipay"/> | <img src="docs/donate/wechat.png" width="160" alt="WeChat"/> |
+
+</details>
+
+<details>
+<summary>USDT (Binance Pay / TRC20)</summary>
+
+**Binance Pay** — scan with the Binance app:
+
+<img src="docs/donate/binance.png" width="220" alt="Binance Pay QR code"/>
+
+**On-chain USDT (TRC20)** — scan with any TRON wallet:
+
+Address: `TKBV69B2AoU67p3vDhnJUbMJtZ1DxuUF5C`
+
+<img src="docs/donate/trc20.png" width="220" alt="USDT TRC20 address QR code"/>
+
+</details>
+
 ## 📄 License
 
 Copyright (C) 2026 TNT-Likely. BeeAssets is released under the [GNU AGPL-3.0](LICENSE) (SPDX: `AGPL-3.0-only`). The license covers all code in this repository: the app, the quote gateway in `workers/`, and the website.
 
 You are free to use, modify, and self-host it. If you distribute a modified version, or make your modified version available to others as a network service, you must release your complete corresponding source code under the same AGPL-3.0 license.
-
-## 🐝 The Bee family
-
-- [BeeCount](https://github.com/TNT-Likely/BeeCount) — open-source expense tracking
-- [PanWatch](https://github.com/TNT-Likely/PanWatch) — self-hosted AI stock monitor
 
 ## 🙏 Thanks
 

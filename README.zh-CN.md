@@ -153,16 +153,35 @@ App 默认使用作者维护的公共实例，**请合理使用**；长期自用
 [![PayPal](https://img.shields.io/badge/PayPal-Donate-0070BA?logo=paypal&logoColor=white&style=for-the-badge)](https://paypal.me/sunxiaoyes)
 [![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/sunxiao)
 
+<details>
+<summary>支付宝 / 微信二维码</summary>
+
+| 支付宝 | 微信支付 |
+|:---:|:---:|
+| <img src="docs/donate/alipay.png" width="160" alt="支付宝"/> | <img src="docs/donate/wechat.png" width="160" alt="微信支付"/> |
+
+</details>
+
+<details>
+<summary>USDT（币安 Pay / TRC20）</summary>
+
+**币安 Pay**（币安 App 内扫码转账）：
+
+<img src="docs/donate/binance.png" width="220" alt="币安 Pay 收款码"/>
+
+**链上 USDT（TRC20）**——任意 TRON 钱包扫码：
+
+地址：`TKBV69B2AoU67p3vDhnJUbMJtZ1DxuUF5C`
+
+<img src="docs/donate/trc20.png" width="220" alt="USDT TRC20 地址二维码"/>
+
+</details>
+
 ## 📄 许可证
 
 Copyright (C) 2026 TNT-Likely。本项目基于 [GNU AGPL-3.0](LICENSE)（SPDX：`AGPL-3.0-only`）发布，覆盖本仓库内的全部代码：App、行情网关 `workers/` 与官网 `website/`。
 
 你可以自由使用、修改、自部署。如果你修改了它并对外分发，或者把修改版作为网络服务提供给别人使用，就必须以相同的 AGPL-3.0 协议公开你修改后的完整源码。
-
-## 🐝 蜜蜂家族
-
-- [BeeCount · 蜜蜂记账](https://github.com/TNT-Likely/BeeCount) —— 开源记账
-- [PanWatch · 盯盘侠](https://github.com/TNT-Likely/PanWatch) —— 自托管 AI 盯盘
 
 ## 🙏 致谢
 
