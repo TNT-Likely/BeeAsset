@@ -347,7 +347,7 @@ BeeToast.show(context, msg,
 - 不确定产品决策 → 先问主理人（产品规划文档只在私有归档仓库）
 - 不确定架构 → 查 `docs/research/architecture.md`
 - 不确定商业模式 → 免费开源、应用内无付费（见本文 § 商业模式）
-- 不确定品牌 / 文案 → 以 `README.md` 与 `website/` 的现行文案为准
+- 不确定品牌 / 文案 → 以 `README.md`（英文）/ `README.zh-CN.md`（中文）与 `website/` 的现行文案为准
 - 不确定测试方式 → 查 `docs/research/testing.md`
 - 上面都没答案 → 先问主理人，不要自作主张
 
@@ -375,14 +375,14 @@ docs/
 design/                   可交互的设计系统还原稿（index.html，中英双语）
 workers/                  行情网关（Cloudflare Worker）+ 自部署教程
 website/                  官网（Astro）
-README.md / README_EN.md  项目介绍、功能、构建方式、许可证
+README.md / README.zh-CN.md  项目介绍、功能、构建方式、许可证（仓库默认英文，中文版带 .zh-CN 后缀）
 ```
 
 **产品规划与内部文档不随公开仓库发布**，只保留在维护者的私有归档仓库里，包括：产品规格与
 路线图、定价与订阅方案、商店审核记录与发版步骤、品牌与文案工作稿、留存实验方案、
 已移除的 Sentry / PostHog 接入文档。原因不只是隐私——**商店审核员会读公开仓库**，
 内部的风险应对、文案策略这类内容不要出现在这里。需要查时去归档仓库看，
-不要把那些内容复制回本仓库；对外文案以 `README.md` 和 `website/` 的现行版本为准。
+不要把那些内容复制回本仓库；对外文案以 `README.md` / `README.zh-CN.md` 和 `website/` 的现行版本为准。
 
 ---
 

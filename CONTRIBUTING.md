@@ -1,48 +1,50 @@
-# 参与贡献 · Contributing
+# Contributing
 
-谢谢你对蜜蜂家当感兴趣。本文只讲「怎么把改动顺利合进来」；代码规范本身在 [CLAUDE.md](CLAUDE.md)（分层、Design Token、i18n、测试、可观测性）。
+[简体中文](CONTRIBUTING.zh-CN.md) · English
 
-## 提问题之前
+Thanks for your interest in BeeAssets. This document covers how to get a change merged; the coding rules themselves live in [CLAUDE.md](CLAUDE.md) (in Chinese) — layering, design tokens, i18n, testing, observability.
 
-- 先搜索已有的 [Issues](https://github.com/TNT-Likely/BeeAsset/issues)，避免重复。
-- **行情类问题**（某只没价 / 价格不对 / 搜不到）请附上：symbol、资产类别、大概时间、截图。**不要**贴自己的持仓金额、交易名称等私人数据。
-- 产品方向类的讨论（「要不要加 XX 同步」）欢迎开 Issue 聊，但请先看下面的「不做的事」。
+## Before you open an issue
 
-## 开发环境
+- Search the existing [issues](https://github.com/TNT-Likely/BeeAsset/issues) first to avoid duplicates.
+- **Quote problems** (a symbol has no price / the price looks wrong / search can't find it): include the symbol, the asset category, the approximate time and a screenshot. **Do not** post your own holding amounts, transaction names or other private data.
+- Product-direction discussions ("should we add X sync?") are welcome as issues — please read "What we don't do" below first.
 
-见 [README · 从源码构建](README.md#-从源码构建)。要点：Flutter **3.27.3**（仓库带 `.fvmrc`），`flutter pub get` 之后要 `flutter gen-l10n` 生成本地化代码；不需要任何 key。
+## Development setup
 
-## 提 PR 之前
+See [README · Build from source](README.md#-build-from-source). In short: Flutter **3.27.3** (the repo ships an `.fvmrc`); run `flutter gen-l10n` after `flutter pub get` to generate the localization code. No keys are needed.
+
+## Before you open a PR
 
 ```bash
-fvm flutter analyze          # 必须 0 issue（CI 里 info 也会判失败）
-fvm flutter test             # 全套必须绿
-dart format <你改过的文件>     # 只格式化自己动过的文件
+fvm flutter analyze          # must report 0 issues (CI fails on info, too)
+fvm flutter test             # the whole suite must pass
+dart format <files you touched>   # format only what you changed
 ```
 
-- **测试**：新增 / 修改 Notifier、Service、Repository 要带单测；修 bug 先补一个能复现的失败用例。
-- **文案**：所有用户可见字符串走 `AppLocalizations`，`lib/l10n/app_zh.arb` 和 `app_en.arb` **同时**更新，再跑 `flutter gen-l10n`。
-- **样式**：不要硬编码颜色 / 字号 / 间距，用 `context.beeColors`、`BeeSpacing`、`BeeRadius` 等 token。
-- **依赖**：新增第三方包请在 PR 里说明理由；会采集数据或带追踪 SDK 的包不会被接受。
-- **Commit message**：`类型(模块): 一句话`，例如 `fix(price): handle 429 from Yahoo`、`feat(holdings): add sort by day change`。
+- **Tests**: new or changed Notifiers, Services and Repositories need unit tests; when fixing a bug, add a failing test that reproduces it first.
+- **Copy**: every user-visible string goes through `AppLocalizations`; update `lib/l10n/app_zh.arb` and `app_en.arb` **together**, then run `flutter gen-l10n`.
+- **Styling**: no hard-coded colors, font sizes or spacing — use tokens such as `context.beeColors`, `BeeSpacing`, `BeeRadius`.
+- **Dependencies**: explain why in the PR when adding a third-party package; packages that collect data or ship a tracking SDK will not be accepted.
+- **Commit messages**: `type(scope): one line`, e.g. `fix(price): handle 429 from Yahoo`, `feat(holdings): add sort by day change`.
 
-## 许可证
+## License
 
-提交 PR 即表示你同意：你的贡献将以项目的 [AGPL-3.0](LICENSE) 许可证发布。
+By submitting a PR you agree that your contribution will be released under the project's [AGPL-3.0](LICENSE) license.
 
-## 不做的事
+## What we don't do
 
-下面这些和产品红线冲突，对应的 PR 不会被合并：
+The following conflict with the product's red lines; PRs that add them will not be merged:
 
-- 账号系统、手机号 / 邮箱注册
-- 把用户的家当数据上传到任何服务器（行情网关只允许传 symbol）
-- 订阅、内购、广告、功能付费墙
-- 在源码里写入 API key / DSN / token
+- Account systems, phone-number or email sign-up
+- Uploading the user's holdings to any server (the quote gateway may only receive the symbol)
+- Subscriptions, in-app purchases, ads, paywalls
+- API keys / DSNs / tokens committed to source
 
-## 关于 Issue 的响应
+## Issue responses
 
-这是业余维护的项目，没有固定的响应时间。崩溃、数据损坏、备份恢复失败这类问题会优先处理。
+This is a spare-time project with no fixed response time. Crashes, data corruption and failed backup restores are handled first.
 
-## 行为准则
+## Code of conduct
 
-友善、对事不对人。维护者保留关闭不友善或跑题讨论的权利。
+Be kind and criticize the code, not the person. The maintainer reserves the right to close hostile or off-topic discussions.
