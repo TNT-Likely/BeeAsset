@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 行情 / 汇率请求需要联网。必须写在主清单里：debug / profile 包是由各自的清单补上
+         INTERNET 的，release 包只合并主清单和插件的清单。以前这项是 Sentry / PostHog /
+         RevenueCat 的插件清单顺带带进来的，三个 SDK 移除后 release 包就没有联网权限了。
+         （守卫：test/unit/android_release_manifest_test.dart） -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- local_auth 在 Android 上必须的生物识别权限。
          USE_BIOMETRIC: API 28+ (Android 9+) 标准 BiometricPrompt
          USE_FINGERPRINT: API 23-27 旧版指纹兜底（minSdk=26 仍可能用到 Android 8） -->
