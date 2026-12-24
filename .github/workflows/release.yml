@@ -39,6 +39,12 @@ permissions:
 
 env:
   FLUTTER_VERSION: "3.27.3"
+  # 构建号 = 基数 + 本次运行序号（github.run_number，每个仓库从 1 起、只增不减）。
+  # 运行序号换仓库会从头计数，而商店只接受比已上架更大的构建号：旧仓库
+  # （已归档的私有仓库）的序号到 30 为止（0.7.1 = +30），0.8.0 是本地出包、用的 31，
+  # 所以这里基数取 31 —— 本仓库第一次发版得到 32。每次新的 Release 运行（推 tag、手动
+  # 触发）都会占一个号，没关系，只要递增就行；原地「Re-run」同一次运行则沿用原来的号。
+  BUILD_NUMBER_BASE: "31"
 
 jobs:
   # ─── 0. main 分支门禁（手动触发限制）───
@@ -145,7 +151,7 @@ jobs:
         run: |
           VERSION='${{ steps.meta.outputs.tag_name }}'
           CLEAN_VERSION=${VERSION#v}
-          BUILD_NUMBER=${{ github.run_number }}
+          BUILD_NUMBER=$(( ${{ github.run_number }} + $BUILD_NUMBER_BASE ))
           sed -i "s/^version: .*/version: ${CLEAN_VERSION}+${BUILD_NUMBER}/" pubspec.yaml
           echo "Updated to: $(grep "^version:" pubspec.yaml)"
 
@@ -334,7 +340,7 @@ jobs:
         run: |
           VERSION='${{ steps.meta.outputs.tag_name }}'
           CLEAN_VERSION=${VERSION#v}
-          BUILD_NUMBER=${{ github.run_number }}
+          BUILD_NUMBER=$(( ${{ github.run_number }} + $BUILD_NUMBER_BASE ))
           sed -i "" "s/^version: .*/version: ${CLEAN_VERSION}+${BUILD_NUMBER}/" pubspec.yaml
           echo "Updated to: $(grep "^version:" pubspec.yaml)"
 
