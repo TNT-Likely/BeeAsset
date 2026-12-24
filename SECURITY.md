@@ -1,30 +1,32 @@
-# 安全策略 · Security Policy
+# Security Policy
 
-## 报告漏洞
+[简体中文](SECURITY.zh-CN.md) · English
 
-**请不要在公开 Issue 里披露安全问题。** 请发邮件到 `sunxiaoyes@outlook.com`，标题以 `[BeeAssets Security]` 开头。
+## Reporting a vulnerability
 
-这是业余维护的项目，没有承诺的响应时限，但会尽快确认收到；修复后会视情况在 Release 说明里致谢（想匿名请说明）。
+**Please do not disclose security issues in a public issue.** Email `sunxiaoyes@outlook.com` with a subject that starts with `[BeeAssets Security]`.
 
-报告里最好包含：受影响的平台 / 版本、复现步骤、实际影响。**请不要**在真实用户数据上测试，也不要提交别人的备份文件或数据库。
+This is a spare-time project with no guaranteed response time, but you will get an acknowledgement as soon as possible. Fixes may credit the reporter in the release notes (say so if you prefer to stay anonymous).
 
-## 范围
+Ideally a report includes: the affected platform and version, steps to reproduce, and the real-world impact. **Please do not** test on real user data, and never submit anyone else's backup files or databases.
 
-| 在范围内 | 说明 |
+## Scope
+
+| In scope | Notes |
 |---|---|
-| App（`lib/`） | 本地数据库或备份文件被解密、App 锁被绕过、隐私遮罩失效、数据被意外上传 |
-| 行情网关（`workers/`） | 可被利用的滥用方式（绕过限流打爆上游、注入等） |
-| 官网（`website/`） | XSS、开放重定向等 |
+| App (`lib/`) | The local database or backup files being decrypted, the app lock being bypassed, the privacy mask failing, data being uploaded unintentionally |
+| Quote gateway (`workers/`) | Exploitable abuse (bypassing rate limits to hammer upstreams, injection, …) |
+| Website (`website/`) | XSS, open redirects, … |
 
-不在范围内：
+Out of scope:
 
-- 上游行行情数据源自身的可用性或准确性问题
-- 需要已解锁且已获得系统级权限的设备才能实施的问题
-- 没有具体利用方式的纯理论问题
+- Availability or accuracy of the upstream market-data sources themselves
+- Issues that require an already-unlocked device with system-level access
+- Purely theoretical issues with no concrete exploit
 
-## 安全设计速览（给研究者）
+## Security design at a glance (for researchers)
 
-- 家当数据存放在设备上的 Drift 数据库，SQLCipher 加密；密钥保存在系统安全存储（Keychain / Keystore）。
-- 备份文件在客户端用 PBKDF2 派生密钥后以 AES-256-GCM 加密，密码不上传、无法找回。
-- App 没有账号系统，也不向任何服务器发送家当数据；行情请求只包含 symbol 和资产类别。
-- 不接入任何崩溃上报 / 埋点 SDK：App 不会向任何服务器发送崩溃信息或使用行为。
+- Holdings live in an on-device Drift database encrypted with SQLCipher; the key is stored in the system's secure storage (Keychain / Keystore).
+- Backup files are encrypted with AES-256-GCM using a key derived on the client with PBKDF2; the password is never uploaded and cannot be recovered.
+- The app has no account system and never sends holdings to any server; quote requests contain only the symbol and the asset category.
+- No crash-reporting or analytics SDKs: the app does not send crash information or usage behavior to any server.
